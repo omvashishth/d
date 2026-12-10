@@ -1,5 +1,4 @@
 #include <iostream>
-#include <queue>
 using namespace std;
 
 int adj[20][20], v;
@@ -7,17 +6,17 @@ bool vis[20];
 
 void bfs(int start) {
     for (int i = 0; i < v; i++) vis[i] = false;
-    queue<int> q;
+    int q[20], front = 0, rear = 0;
     vis[start] = true;
-    q.push(start);
+    q[rear++] = start;
     cout << "BFS: ";
-    while (!q.empty()) {
-        int u = q.front(); q.pop();
+    while (front < rear) {
+        int u = q[front++];
         cout << u << " ";
         for (int i = 0; i < v; i++) {
             if (adj[u][i] && !vis[i]) {
                 vis[i] = true;
-                q.push(i);
+                q[rear++] = i;
             }
         }
     }

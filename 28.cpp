@@ -45,6 +45,7 @@ int main() {
         }
     }
 
-    cout << "Shortest distance from " << src << " to " << dest << " = " << dist[dest] << "\n";
+    if (dist[dest] == 999999) cout << "No path exists.\n";
+    else cout << "Shortest distance from " << src << " to " << dest << " = " << dist[dest] << "\n";
     return 0;
 }

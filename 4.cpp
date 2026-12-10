@@ -3,28 +3,29 @@ using namespace std;
 
 int pass = 0;
 
-void printArr(int a[], int n) {
+void printArr(const float a[], int n) {
     for (int i = 0; i < n; i++) cout << a[i] << " ";
     cout << "\n";
 }
 
-int partitionArr(int a[], int low, int high, int n) {
-    int pivot = a[high], i = low - 1;
+int partitionArr(float a[], int low, int high, int n) {
+    float pivot = a[high];
+    int i = low - 1;
     for (int j = low; j < high; j++) {
         if (a[j] <= pivot) {
             i++;
-            int t = a[i]; a[i] = a[j]; a[j] = t;
+            float t = a[i]; a[i] = a[j]; a[j] = t;
         }
     }
-    int t = a[i + 1]; a[i + 1] = a[high]; a[high] = t;
+    float t = a[i + 1]; a[i + 1] = a[high]; a[high] = t;
 
     pass++;
-    cout << "Pass " << pass << ": ";
+    cout << "Pass " << pass << " (pivot=" << pivot << "): ";
     printArr(a, n);
     return i + 1;
 }
 
-void quickSort(int a[], int low, int high, int n) {
+void quickSort(float a[], int low, int high, int n) {
     if (low < high) {
         int pi = partitionArr(a, low, high, n);
         quickSort(a, low, pi - 1, n);
@@ -32,7 +33,7 @@ void quickSort(int a[], int low, int high, int n) {
     }
 }
 
-void findMinMax(int a[], int low, int high, int &mn, int &mx) {
+void findMinMax(const float a[], int low, int high, float &mn, float &mx) {
     if (low == high) {
         mn = mx = a[low];
         return;
@@ -43,7 +44,7 @@ void findMinMax(int a[], int low, int high, int &mn, int &mx) {
         return;
     }
     int mid = (low + high) / 2;
-    int mn1, mx1, mn2, mx2;
+    float mn1, mx1, mn2, mx2;
     findMinMax(a, low, mid, mn1, mx1);
     findMinMax(a, mid + 1, high, mn2, mx2);
     mn = (mn1 < mn2) ? mn1 : mn2;
@@ -51,13 +52,14 @@ void findMinMax(int a[], int low, int high, int &mn, int &mx) {
 }
 
 int main() {
-    int n, a[50];
+    int n;
+    float a[50];
     cout << "Enter number of students: ";
     cin >> n;
     cout << "Enter marks:\n";
     for (int i = 0; i < n; i++) cin >> a[i];
 
-    int mn, mx;
+    float mn, mx;
     findMinMax(a, 0, n - 1, mn, mx);
     cout << "Min = " << mn << ", Max = " << mx << "\n\n";
 
@@ -65,5 +67,6 @@ int main() {
 
     cout << "\nSorted Marks: ";
     printArr(a, n);
+    cout << "Total Passes: " << pass << " (Best/Avg: O(n log n), Worst: O(n^2))\n";
     return 0;
 }

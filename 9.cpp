@@ -33,7 +33,11 @@ void readPoly(Node* &head) {
     }
 }
 
-void display(Node* head) {
+void display(const Node* head) {
+    if (!head) {
+        cout << "0\n";
+        return;
+    }
     while (head) {
         cout << head->c << "x^" << head->e;
         if (head->next) cout << " + ";
@@ -42,7 +46,7 @@ void display(Node* head) {
     cout << "\n";
 }
 
-Node* addPoly(Node* a, Node* b) {
+Node* addPoly(const Node* a, const Node* b) {
     Node* res = NULL;
     while (a && b) {
         if (a->e > b->e) { insertTerm(res, a->c, a->e); a = a->next; }

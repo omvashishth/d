@@ -1,13 +1,13 @@
 #include <iostream>
 using namespace std;
 
-int strLen(char s[]) {
+int strLen(const char s[]) {
     int i = 0;
     while (s[i] != '\0') i++;
     return i;
 }
 
-void strCopy(char d[], char s[]) {
+void strCopy(char d[], const char s[]) {
     int i = 0;
     while (s[i] != '\0') {
         d[i] = s[i];
@@ -27,7 +27,7 @@ void strRev(char s[]) {
     }
 }
 
-void strConcat(char d[], char s[]) {
+void strConcat(char d[], const char s[]) {
     int i = strLen(d), j = 0;
     while (s[j] != '\0') {
         d[i++] = s[j++];

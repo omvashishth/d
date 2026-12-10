@@ -6,121 +6,149 @@ struct Appt {
     Appt* next;
 };
 
-Appt* head = NULL;
-int dayStart = 9 * 60, dayEnd = 17 * 60, minDur = 30, maxDur = 90;
+class Schedule {
+    Appt* head;
+    int dayStart, dayEnd, minDur, maxDur;
 
-void printTime(int m) {
-    cout << m / 60 << ":" << (m % 60 < 10 ? "0" : "") << m % 60;
-}
-
-void sortPointers() {
-    Appt *sorted = NULL, *curr = head;
-    while (curr) {
-        Appt* nxt = curr->next;
-        if (!sorted || curr->start < sorted->start) {
-            curr->next = sorted;
-            sorted = curr;
-        } else {
-            Appt* t = sorted;
-            while (t->next && t->next->start <= curr->start) t = t->next;
-            curr->next = t->next;
-            t->next = curr;
-        }
-        curr = nxt;
+    void printTime(int m) const {
+        cout << m / 60 << ":" << (m % 60 < 10 ? "0" : "") << m % 60;
     }
-    head = sorted;
-}
 
-void sortValues() {
-    for (Appt* i = head; i; i = i->next) {
-        for (Appt* j = i->next; j; j = j->next) {
-            if (j->start < i->start) {
-                int ts = i->start, te = i->end;
-                i->start = j->start; i->end = j->end;
-                j->start = ts; j->end = te;
+    bool overlaps(int s, int e) const {
+        for (Appt* p = head; p; p = p->next) {
+            if (!(e <= p->start || s >= p->end)) return true;
+        }
+        return false;
+    }
+
+public:
+    Schedule(int sh, int eh, int mn, int mx)
+        : head(NULL), dayStart(sh * 60), dayEnd(eh * 60), minDur(mn), maxDur(mx) {
+        int s[] = {14 * 60, 10 * 60, 15 * 60};
+        int d[] = {60, 30, 45};
+        for (int i = 0; i < 3; i++) {
+            int st = s[i], en = st + d[i];
+            if (st >= dayStart && en <= dayEnd && d[i] >= minDur && d[i] <= maxDur && !overlaps(st, en)) {
+                head = new Appt{st, en, head};
             }
         }
     }
-}
 
-void displayAvailable() {
-    sortPointers();
-    int cur = dayStart;
-    Appt* p = head;
-    cout << "Available slots:\n";
-    while (p) {
-        if (p->start - cur >= minDur) {
-            printTime(cur); cout << " - "; printTime(p->start); cout << "\n";
+    ~Schedule() {
+        while (head) {
+            Appt* t = head;
+            head = head->next;
+            delete t;
         }
-        if (p->end > cur) cur = p->end;
-        p = p->next;
     }
-    if (dayEnd - cur >= minDur) {
-        printTime(cur); cout << " - "; printTime(dayEnd); cout << "\n";
-    }
-}
 
-void book() {
-    int h, m, dur;
-    cout << "Enter start (HH MM) and duration (mins): ";
-    cin >> h >> m >> dur;
-    int s = h * 60 + m, e = s + dur;
-    if (dur < minDur || dur > maxDur || s < dayStart || e > dayEnd) {
-        cout << "Invalid time or duration.\n";
-        return;
+    void sortValues() {
+        for (Appt* i = head; i; i = i->next) {
+            for (Appt* j = i->next; j; j = j->next) {
+                if (j->start < i->start) {
+                    int ts = i->start, te = i->end;
+                    i->start = j->start; i->end = j->end;
+                    j->start = ts; j->end = te;
+                }
+            }
+        }
     }
-    for (Appt* p = head; p; p = p->next) {
-        if (!(e <= p->start || s >= p->end)) {
+
+    void sortPointers() {
+        Appt *sorted = NULL, *curr = head;
+        while (curr) {
+            Appt* nxt = curr->next;
+            if (!sorted || curr->start < sorted->start) {
+                curr->next = sorted;
+                sorted = curr;
+            } else {
+                Appt* t = sorted;
+                while (t->next && t->next->start <= curr->start) t = t->next;
+                curr->next = t->next;
+                t->next = curr;
+            }
+            curr = nxt;
+        }
+        head = sorted;
+    }
+
+    void displayAvailable() {
+        sortPointers();
+        int cur = dayStart;
+        cout << "Available slots:\n";
+        for (Appt* p = head; p; p = p->next) {
+            if (p->start - cur >= minDur) {
+                printTime(cur); cout << " - "; printTime(p->start); cout << "\n";
+            }
+            if (p->end > cur) cur = p->end;
+        }
+        if (dayEnd - cur >= minDur) {
+            printTime(cur); cout << " - "; printTime(dayEnd); cout << "\n";
+        }
+    }
+
+    void displayBooked() const {
+        for (Appt* p = head; p; p = p->next) {
+            printTime(p->start); cout << " - "; printTime(p->end); cout << "\n";
+        }
+    }
+
+    void book() {
+        int h, m, dur;
+        cout << "Enter start (HH MM) and duration (mins): ";
+        cin >> h >> m >> dur;
+        int s = h * 60 + m, e = s + dur;
+        if (dur < minDur || dur > maxDur || s < dayStart || e > dayEnd) {
+            cout << "Invalid time or duration.\n";
+            return;
+        }
+        if (overlaps(s, e)) {
             cout << "Slot already booked.\n";
             return;
         }
+        head = new Appt{s, e, head};
+        cout << "Booked.\n";
     }
-    Appt* n = new Appt{s, e, head};
-    head = n;
-    cout << "Booked.\n";
-}
 
-void cancel() {
-    int h, m;
-    cout << "Enter start (HH MM) to cancel: ";
-    cin >> h >> m;
-    int s = h * 60 + m;
-    if (s < dayStart || s >= dayEnd) {
-        cout << "Invalid time.\n";
-        return;
-    }
-    Appt *p = head, *prev = NULL;
-    while (p) {
-        if (p->start == s) {
-            if (!prev) head = p->next;
-            else prev->next = p->next;
-            delete p;
-            cout << "Cancelled.\n";
+    void cancel() {
+        int h, m;
+        cout << "Enter start (HH MM) to cancel: ";
+        cin >> h >> m;
+        int s = h * 60 + m;
+        if (s < dayStart || s >= dayEnd) {
+            cout << "Invalid time.\n";
             return;
         }
-        prev = p;
-        p = p->next;
+        Appt *p = head, *prev = NULL;
+        while (p) {
+            if (p->start == s) {
+                if (!prev) head = p->next;
+                else prev->next = p->next;
+                delete p;
+                cout << "Cancelled.\n";
+                return;
+            }
+            prev = p;
+            p = p->next;
+        }
+        cout << "Appointment not found.\n";
     }
-    cout << "Appointment not found.\n";
-}
-
-void displayBooked() {
-    for (Appt* p = head; p; p = p->next) {
-        printTime(p->start); cout << " - "; printTime(p->end); cout << "\n";
-    }
-}
+};
 
 int main() {
-    int ch;
+    int sh, eh, mn, mx, ch;
+    cout << "Enter start hour, end hour, min duration, max duration: ";
+    cin >> sh >> eh >> mn >> mx;
+    Schedule sc(sh, eh, mn, mx);
     do {
         cout << "\n1.Available 2.Book 3.Cancel 4.Sort(Values) 5.Sort(Pointers) 6.Booked 0.Exit: ";
         cin >> ch;
-        if (ch == 1) displayAvailable();
-        else if (ch == 2) book();
-        else if (ch == 3) cancel();
-        else if (ch == 4) { sortValues(); displayBooked(); }
-        else if (ch == 5) { sortPointers(); displayBooked(); }
-        else if (ch == 6) displayBooked();
+        if (ch == 1) sc.displayAvailable();
+        else if (ch == 2) sc.book();
+        else if (ch == 3) sc.cancel();
+        else if (ch == 4) { sc.sortValues(); sc.displayBooked(); }
+        else if (ch == 5) { sc.sortPointers(); sc.displayBooked(); }
+        else if (ch == 6) sc.displayBooked();
     } while (ch != 0);
     return 0;
 }

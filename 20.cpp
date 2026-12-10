@@ -1,6 +1,4 @@
 #include <iostream>
-#include <stack>
-#include <queue>
 using namespace std;
 
 struct Node {
@@ -21,11 +19,12 @@ Node* create() {
 }
 
 void inorder(Node* root) {
-    stack<Node*> st;
+    Node* st[100];
+    int top = -1;
     Node* curr = root;
-    while (curr || !st.empty()) {
-        while (curr) { st.push(curr); curr = curr->left; }
-        curr = st.top(); st.pop();
+    while (curr || top != -1) {
+        while (curr) { st[++top] = curr; curr = curr->left; }
+        curr = st[top--];
         cout << curr->data << " ";
         curr = curr->right;
     }
@@ -34,40 +33,42 @@ void inorder(Node* root) {
 
 void preorder(Node* root) {
     if (!root) return;
-    stack<Node*> st;
-    st.push(root);
-    while (!st.empty()) {
-        Node* c = st.top(); st.pop();
+    Node* st[100];
+    int top = -1;
+    st[++top] = root;
+    while (top != -1) {
+        Node* c = st[top--];
         cout << c->data << " ";
-        if (c->right) st.push(c->right);
-        if (c->left) st.push(c->left);
+        if (c->right) st[++top] = c->right;
+        if (c->left) st[++top] = c->left;
     }
     cout << "\n";
 }
 
 int countLeaves(Node* root) {
     if (!root) return 0;
-    queue<Node*> q;
-    q.push(root);
-    int cnt = 0;
-    while (!q.empty()) {
-        Node* c = q.front(); q.pop();
+    Node* q[100];
+    int front = 0, rear = 0, cnt = 0;
+    q[rear++] = root;
+    while (front < rear) {
+        Node* c = q[front++];
         if (!c->left && !c->right) cnt++;
-        if (c->left) q.push(c->left);
-        if (c->right) q.push(c->right);
+        if (c->left) q[rear++] = c->left;
+        if (c->right) q[rear++] = c->right;
     }
     return cnt;
 }
 
 void mirror(Node* root) {
     if (!root) return;
-    queue<Node*> q;
-    q.push(root);
-    while (!q.empty()) {
-        Node* c = q.front(); q.pop();
+    Node* q[100];
+    int front = 0, rear = 0;
+    q[rear++] = root;
+    while (front < rear) {
+        Node* c = q[front++];
         Node* t = c->left; c->left = c->right; c->right = t;
-        if (c->left) q.push(c->left);
-        if (c->right) q.push(c->right);
+        if (c->left) q[rear++] = c->left;
+        if (c->right) q[rear++] = c->right;
     }
 }
 

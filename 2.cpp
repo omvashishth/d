@@ -1,7 +1,14 @@
 #include <iostream>
 using namespace std;
 
-void displayTriplet(int sp[50][3]) {
+void displayMatrix(const int m[10][10], int r, int c) {
+    for (int i = 0; i < r; i++) {
+        for (int j = 0; j < c; j++) cout << m[i][j] << "\t";
+        cout << "\n";
+    }
+}
+
+void displayTriplet(const int sp[50][3]) {
     int n = sp[0][2];
     cout << "Row\tCol\tVal\n";
     for (int i = 0; i <= n; i++) {
@@ -9,7 +16,7 @@ void displayTriplet(int sp[50][3]) {
     }
 }
 
-void simpleTranspose(int a[50][3], int b[50][3]) {
+void simpleTranspose(const int a[50][3], int b[50][3]) {
     int rows = a[0][0], cols = a[0][1], n = a[0][2];
     b[0][0] = cols;
     b[0][1] = rows;
@@ -47,8 +54,11 @@ int main() {
         }
     }
 
-    if (zeros > (r * c) / 2) cout << "Matrix is Sparse.\n";
-    else cout << "Matrix is NOT Sparse.\n";
+    cout << "\nOriginal Matrix:\n";
+    displayMatrix(m, r, c);
+
+    if (zeros > (r * c) / 2) cout << "\nMatrix is Sparse.\n";
+    else cout << "\nMatrix is NOT Sparse.\n";
 
     sp[0][0] = r;
     sp[0][1] = c;

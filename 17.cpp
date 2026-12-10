@@ -1,5 +1,4 @@
 #include <iostream>
-#include <queue>
 using namespace std;
 
 struct Node {
@@ -16,15 +15,16 @@ Node* insert(Node* root, int val) {
 
 void levelDisplay(Node* root) {
     if (!root) return;
-    queue<Node*> q;
-    q.push(root);
-    while (!q.empty()) {
-        int sz = q.size();
+    Node* q[100];
+    int front = 0, rear = 0;
+    q[rear++] = root;
+    while (front < rear) {
+        int sz = rear - front;
         for (int i = 0; i < sz; i++) {
-            Node* c = q.front(); q.pop();
+            Node* c = q[front++];
             cout << c->data << " ";
-            if (c->left) q.push(c->left);
-            if (c->right) q.push(c->right);
+            if (c->left) q[rear++] = c->left;
+            if (c->right) q[rear++] = c->right;
         }
         cout << "\n";
     }
