@@ -1,275 +1,298 @@
-SY DATA STRUCTURES - I : QUICK THEORY & VIVA REVISION GUIDE
+SY DATA STRUCTURES - I : EASY BEGINNER THEORY GUIDE (WITH EXAMPLES)
 ==============================================================================
 
-QUICK FILE INDEX (1-28)
+HOW TO READ THIS GUIDE
 ------------------------------------------------------------------------------
-Unit I   (Arrays)     : 1 String Ops | 2 Sparse+Simple | 3 Fast Transpose
-                        4 Quick Sort + Min/Max | 5 Merge Sort (Employees)
-Unit II  (LL & Hash)  : 6 Multiplex | 7 Appointments | 8 Sports Sets
-                        9 Poly Add  | 10 Linear Probing | 11 Chaining w/o Rep
-Unit III (Stack/Queue): 12 Stock Stack | 13 Infix->Postfix | 14 Eval Postfix
-                        15 Pizza Circular Queue | 16 Ticket Passenger Queue
-Unit IV  (Trees/BST)  : 17 BST Levelwise | 18 Count/Height/Mirror | 19 Min/Max
-                        20 BT Non-Recursive Ops | 21 BST Delete
-Unit V   (Heaps)      : 22 Max Heap | 23 Min Heap | 24 Heap Sort
-Unit VI  (Graphs)     : 25 Adj Matrix BFS/DFS | 26 Prim's | 27 Kruskal's
-                        28 Dijkstra's Shortest Path
+Every topic below explains:
+  1. WHAT IT IS (in plain everyday words)
+  2. TINY EXAMPLE (so you can see it happen)
+  3. WHY WE USE IT (for exam / viva answers)
 
 
 ==============================================================================
-UNIT I : ARRAYS, SPARSE MATRICES, QUICK SORT & MERGE SORT
+UNIT I : ARRAYS, SPARSE MATRIX, QUICK SORT & MERGE SORT
 ==============================================================================
 
-1. C-Style Strings (1.cpp)
-   - Stored as 1D char array ending with null character '\0' (ASCII 0).
-   - Length: count chars until '\0'. Reverse: swap from both ends inward.
-   - Copy/Concat: copy characters manually and always end with '\0'.
+1. C-STYLE STRINGS (1.cpp)
+   What it is:
+   A string in basic C/C++ is just a row of single letters stored in an
+   array, ending with a special stop sign '\0' (called null terminator).
 
-2. Sparse Matrix (2.cpp, 3.cpp)
-   - Sparse Matrix: Matrix where more than half (> 50%) of cells are 0.
-   - Triplet (3-Tuple) Form: Stores only non-zero entries as (row, col, val).
-     Row 0 is the header: (total rows, total cols, total non-zero terms).
-   - Simple Transpose: For each column c = 0..cols-1, scan all n terms and
-     copy matches with (row, col) swapped. Time: O(cols * terms).
-   - Fast Transpose: Uses two helper arrays:
-       1) rowTerms[c]    = count of terms in column c
-       2) startingPos[c] = starting index of row c in transpose
-          (startingPos[0] = 1; startingPos[i] = startingPos[i-1] + rowTerms[i-1])
-     Places every term in ONE pass. Time: O(cols + terms).
+   Example: "CAT" in memory looks like:
+     Index:   0     1     2     3
+     Char:  ['C'] ['A'] ['T'] ['\0']
 
-3. Divide and Conquer Min/Max (4.cpp)
-   - Base: 1 item => min=max=item; 2 items => 1 comparison.
-   - Recursive: Split in half, find (min, max) of both halves, combine.
-   - Comparisons: ~3n/2 - 2 (fewer than 2n - 2 in linear scan). Time: O(n).
+   How the 4 operations work:
+   - Length: Start at index 0 and count until you hit '\0'. ("CAT" -> 3)
+   - Copy:   Copy letter by letter until '\0', then add '\0' at the end.
+   - Reverse: Put one finger on 'C' (start) and one on 'T' (end), swap them,
+              and move inward. ("CAT" -> "TAC")
+   - Concat: Copy first word, then stick the second word right where '\0'
+             was, and put a new '\0' at the very end.
 
-4. Quick Sort vs Merge Sort (4.cpp, 5.cpp)
-   - Quick Sort:
-     - Picks a pivot (4.cpp uses arr[low]), partitions smaller/equal left,
-       larger right, recurses on both sides.
-     - Best/Avg: O(n log n) | Worst (sorted input): O(n^2)
-     - Space: O(log n) avg / O(n) worst stack | In-place | Unstable
-   - Merge Sort:
-     - Splits array in half every time (log2(n) levels), merges sorted halves
-       in O(n) per level using temporary array.
-     - Best/Avg/Worst: ALWAYS O(n log n) | Space: O(n) | Stable
-     - Why faster than Bubble/Selection/Insertion: never degrades to O(n^2).
+2. SPARSE MATRIX & TRANSPOSES (2.cpp, 3.cpp)
+   What it is:
+   Suppose you have a 100 x 100 table where almost everything is 0 (more than
+   half the boxes are 0), and only 5 boxes have real numbers. Storing 10,000
+   numbers wastes memory! So we ONLY write down the non-zero boxes.
+
+   Tiny Example (3x3 matrix):
+     0  5  0
+     0  0  8       --> Almost all zeros = SPARSE MATRIX
+     2  0  0
+
+   Triplet Form (Row, Col, Value):
+     Row 0 (Header): [ 3, 3, 3 ]  (means 3 rows, 3 cols, 3 non-zero items)
+     Row 1:          [ 0, 1, 5 ]  (row 0, col 1 has value 5)
+     Row 2:          [ 1, 2, 8 ]  (row 1, col 2 has value 8)
+     Row 3:          [ 2, 0, 2 ]  (row 2, col 0 has value 2)
+
+   Transpose (flipping rows into columns):
+   - Simple Transpose (2.cpp):
+     Check column 0 first, scan the whole list; then check column 1, scan
+     the whole list... Slow because you re-scan the list for every column.
+   - Fast Transpose (3.cpp):
+     Count how many items are in each column first (rowTerms), figure out
+     where each column will land (startingPos), then put every item straight
+     into its exact final row in ONE pass! Much faster.
+
+3. DIVIDE & CONQUER MIN / MAX (4.cpp)
+   What it is:
+   Instead of checking numbers one by one, split the list in half, find the
+   smallest & largest in the left half, find them in the right half, and
+   compare the winners. That "split -> solve -> combine" idea is called
+   Divide and Conquer.
+
+4. QUICK SORT vs MERGE SORT (4.cpp, 5.cpp)
+   Both are fast sorting methods based on Divide and Conquer:
+
+   - Quick Sort (4.cpp):
+     1. Pick one number as a "pivot" (like the first number).
+     2. Put everything smaller on its left, everything bigger on its right.
+     3. Now that pivot is in its final chair! Repeat on left and right sides.
+     - Usually very fast: O(n log n).
+     - Catch: If the list is ALREADY sorted and you keep picking the ends,
+       it splits unevenly (0 on one side, everything on the other) -> slow
+       O(n^2).
+
+   - Merge Sort (5.cpp):
+     1. Keep cutting the list exactly in half until each piece has 1 item
+        (1 item is already sorted!).
+     2. Merge two sorted small lists into one bigger sorted list, comparing
+        just the front items of both lists.
+     - Always splits evenly in half, so it is ALWAYS fast: O(n log n), even
+       in the worst case!
+     - Downside: Needs extra temporary space to merge.
 
 
 ==============================================================================
 UNIT II : LINKED LISTS & HASHING
 ==============================================================================
 
-1. Linked List Types
-   - Singly LL: Only next pointer; last->next = NULL (9.cpp).
-   - Doubly Circular LL: Both prev and next; tail->next = head and
-     head->prev = tail (6.cpp: 8 rows, head[8] gives O(1) row access).
+1. LINKED LISTS (6.cpp, 7.cpp, 8.cpp, 9.cpp)
+   What it is:
+   An array is like a row of lockers stuck together (fixed size).
+   A Linked List is like a treasure hunt: each node holds DATA + an ARROW
+   (pointer) telling you where the next node lives in memory.
 
-2. Appointment Scheduler & Pointer Manipulation Sort (7.cpp)
-   - Overlap Check: Slots [s, e) and [a, b) overlap unless (e <= a || s >= b).
-   - Value Swap Sort vs Pointer Manipulation Sort:
-     - Value swap copies data inside nodes (slow if structs are huge).
-     - Pointer manipulation changes ONLY .next links to reorder nodes.
+     [10 | *-]---> [20 | *-]---> [30 | NULL]
+     (head)
 
-3. Sets with Linked Lists (8.cpp)
-   - Set has NO duplicates (checked via exists() before insert).
-   - Intersection: A AND B. Symmetric Difference: (A - B) OR (B - A).
-   - Inclusion-Exclusion: |A OR B| = |A| + |B| - |A AND B|.
-   - Neither = total - |A OR B|.
+   Types used in your assignments:
+   - Singly Linked List (7, 8, 9): Arrows go forward only.
+   - Doubly Circular Linked List (6.cpp - Galaxy Multiplex):
+     Each seat knows BOTH the seat before it (prev) and after it (next),
+     and Seat 8 connects back to Seat 1 like a circle.
+     We keep an array head[8] so Row 1..8 each has its own circular list.
 
-4. Polynomials with Linked Lists (9.cpp)
-   - Each node stores (coeff, exp) in descending exponent order.
-   - Addition merges two sorted lists by comparing exponents: larger copied
-     first; equal exponents add coefficients.
+   Pointer Manipulation Sort (7.cpp):
+   Imagine 100 people standing in a line holding heavy boxes.
+   - Value swap: Make two people swap their heavy boxes (slow).
+   - Pointer manipulation: Don't move the boxes—just tell people who to
+     stand behind (change only the .next arrows)! That's why pointer sort
+     is better for large records.
 
-5. Hashing (10.cpp, 11.cpp)
-   - MOD / Divide Hash Function: home = (id % n + n) % n.
-   - Load Factor (alpha) = (stored keys) / (table size n).
-   - Collision: Two different IDs mapping to the same home index.
-   - Linear Probing (10.cpp): Probe (home + i) % n until empty (-1).
-     - Drawback: Primary clustering (long chains of occupied cells).
-     - Search stops early if it hits an empty slot (-1).
+   Polynomial Addition (9.cpp):
+   Each node is one term like 5x^3 -> [5, 3 | *->]. Keep terms from highest
+   power to lowest power. To add two polynomials, walk both lists together:
+   if powers match, add the numbers; if one power is bigger, copy it first.
+
+2. HASHING (10.cpp, 11.cpp)
+   What it is:
+   Imagine 10 lockers numbered 0 to 9. Instead of searching every locker to
+   find Faculty ID 23, take the remainder: 23 % 10 = 3. Jump straight to
+   locker 3! That remainder formula is called a Hash Function (MOD).
+
+   Collision:
+   What if Faculty ID 33 also wants locker 3 (33 % 10 = 3)? Locker 3 is busy!
+   Two ways to fix this:
+
+   - Linear Probing (10.cpp):
+     Locker 3 is full? Just check locker 4, then 5, then 6... until you find
+     an empty locker.
+     Problem: Lots of items bunch up in one big clump (Primary Clustering).
+
    - Chaining Without Replacement (11.cpp):
-     - If home is occupied (even by a foreign key from another hash), do NOT
-       move the occupant out.
-     - Probe linearly to next free slot pos, place new key there, and link
-       the tail of home's chain (chain field) to pos.
-     - Search jumps straight along chain links instead of probing every cell.
-   - Average Time (alpha < 0.7): O(1) | Worst Case: O(n).
+     Suppose locker 3 is occupied by ID 12 (who originally wanted locker 2,
+     not 3!). Now ID 23 arrives wanting locker 3.
+     "Without replacement" means: DON'T kick ID 12 out of locker 3.
+     Instead, put ID 23 in the next empty locker (say 4), and leave a note
+     ("chain") linking keys that wanted 3 together so searching for 23 jumps
+     straight along the chain!
 
 
 ==============================================================================
 UNIT III : STACKS & QUEUES
 ==============================================================================
 
-1. Stack (LIFO - Last In, First Out) (12.cpp)
-   - Linked Stack operations (record/push, remove/pop, latest/peek, isEmpty)
-     all run at top in O(1) time with no fixed capacity.
+1. STACK = LIFO (Last In, First Out) (12.cpp, 13.cpp, 14.cpp)
+   Real-life example: A stack of plates.
+   You always put a new plate on TOP, and take a plate off the TOP.
+   The last plate you put on is the first one you take off!
 
-2. Infix, Postfix (RPN) & Evaluation (13.cpp, 14.cpp)
-   - Infix: a + b | Postfix (RPN): a b + (no brackets needed for evaluation).
-   - Precedence: '^' (3) > '*', '/' (2) > '+', '-' (1).
-   - Associativity:
-     - + - * / are left-to-right: pop stack operators with prec >= current.
-     - ^ is right-to-left: pop ONLY strictly higher prec > current.
-   - Postfix Evaluation (14.cpp):
-     - Scan left-to-right. Push digits (ch - '0').
-     - On operator: pop op2 FIRST (right), op1 SECOND (left), push
-       (op1 <op> op2). Notice order matters for '-' and '/'.
+   - Infix vs Postfix (13.cpp):
+     - Infix (what humans write):  2 + 3 * 4
+       Problem for computers: needs bracket & priority rules (* before +).
+     - Postfix (what computers love):  2 3 4 * +
+       No brackets needed! Operators sit right after their numbers.
 
-3. Queues (FIFO - First In, First Out) (15.cpp, 16.cpp)
-   - Linear Array Queue wastes freed front slots after dequeues.
-   - Circular Queue (15.cpp): Wraps indices with (idx + 1) % maxSize.
-     - Empty: front == -1 | Full: (rear + 1) % maxSize == front.
-     - Enqueue & Dequeue: O(1).
-   - Linked Queue (16.cpp): front removes, rear inserts, dynamic size, O(1).
+   - Evaluating Postfix (14.cpp) on "2 3 4 * +":
+     1. See 2 -> push 2         Stack: [2]
+     2. See 3 -> push 3         Stack: [2, 3]
+     3. See 4 -> push 4         Stack: [2, 3, 4]
+     4. See * -> pop 4 & 3, multiply = 12, push 12   Stack: [2, 12]
+     5. See + -> pop 12 & 2, add = 14, push 14       Stack: [14] -> Answer!
+
+     Watch out for minus/divide! In "9 5 -", 9 goes in first, 5 goes on top.
+     First pop is 5 (right side), second pop is 9 (left side) -> 9 - 5 = 4!
+
+2. QUEUE = FIFO (First In, First Out) (15.cpp, 16.cpp)
+   Real-life example: A line at a ticket counter (16.cpp).
+   First person in line gets served first!
+   - Join at the back (REAR).
+   - Leave from the front (FRONT).
+
+   Circular Queue (15.cpp - Pizza Parlour):
+   In a normal array line of 5 spots, if spots 0 and 1 get served and leave,
+   spots 0 and 1 sit empty while REAR hits spot 4 and says "FULL!".
+   A Circular Queue wraps REAR from spot 4 back around to spot 0 (using
+   % maxSize) like a clock, so empty front spots get reused!
 
 
 ==============================================================================
 UNIT IV : TREES & BINARY SEARCH TREES (BST)
 ==============================================================================
 
-1. Binary Tree vs BST
-   - Binary Tree: Each node has at most 2 children (left, right).
-   - BST Property: (all left subtree keys) < node < (all right subtree keys).
-   - Leaf Node: Node with left == NULL and right == NULL.
-   - Skewed BST: Chain of height n when keys are inserted sorted; degrades
-     search/insert/delete from O(log n) to O(n).
+1. BINARY TREE vs BST (17.cpp - 21.cpp)
+   - Binary Tree (20.cpp): Each node can have up to 2 children (left, right)
+     in ANY arrangement.
+   - Binary Search Tree / BST (17, 18, 19, 21): A binary tree with ONE rule:
+       LEFT child is always SMALLER  <  NODE  <  RIGHT child is always BIGGER.
 
-2. Traversals (17.cpp, 18.cpp, 20.cpp)
-   - Inorder   (L - Root - R) : Prints BST keys in sorted ascending order.
-   - Preorder  (Root - L - R) : Root first; useful to copy/serialize tree.
-   - Postorder (L - R - Root) : Children before parent; used in freeTree().
-   - Level-Order (BFS, 17.cpp): Uses a Queue (top to bottom, left to right).
-   - Non-Recursive Preorder (20.cpp): Uses a Stack; push right BEFORE left
-     so left pops first.
+   Tiny BST Example:
+            [50]
+           /    \
+        [30]    [70]
+        /  \
+      [20] [40]
 
-3. BST Operations (18.cpp, 19.cpp, 21.cpp)
-   - Height: 1 + max(height(left), height(right)) (empty = 0, single = 1).
-   - Mirror Image: Swap left & right pointers at every node (reverses inorder).
-   - Min / Max (19.cpp): Leftmost node = Min, Rightmost node = Max in O(h).
-   - BST Delete (21.cpp) - 3 Cases:
-     1) 0 children (leaf): delete node, return NULL.
-     2) 1 child: bypass node by returning its non-NULL child.
-     3) 2 children: replace value with Inorder Successor (minimum node in
-        right subtree), then delete that successor from right subtree.
+   Because of that rule:
+   - Minimum is always all the way LEFT (20). (19.cpp)
+   - Maximum is always all the way RIGHT (70). (19.cpp)
+   - Inorder traversal prints everything sorted: 20, 30, 40, 50, 70!
+
+2. TREE TRAVERSALS (ways to visit every node):
+   - Inorder   (Left -> Node -> Right) : 20, 30, 40, 50, 70  (Sorted!)
+   - Preorder  (Node -> Left -> Right) : 50, 30, 20, 40, 70  (Root first)
+   - Postorder (Left -> Right -> Node) : 20, 40, 30, 70, 50  (Children first)
+   - Levelwise (BFS, 17.cpp)           : 50 | 30, 70 | 20, 40 (Floor by floor)
+
+3. OTHER TREE CONCEPTS:
+   - Leaf Node: A node with NO children (like 20, 40, 70 above).
+   - Height: Number of floors from root to deepest leaf (3 floors above).
+   - Mirror Image: Flip the tree left-to-right like looking in a mirror.
+   - BST Delete (21.cpp):
+     - Delete a leaf (like 20): Just erase it!
+     - Delete node with 1 child: Connect its parent straight to its 1 child.
+     - Delete node with 2 children (like 30): You can't leave a hole, so
+       replace 30 with the next bigger number (40, leftmost in right side),
+       then delete that duplicate 40.
 
 
 ==============================================================================
 UNIT V : HEAPS & HEAP SORT
 ==============================================================================
 
-1. Binary Heap Rules (22.cpp, 23.cpp)
-   - A heap is a Complete Binary Tree stored in a 0-indexed array:
-     - Parent(i)      = (i - 1) / 2
-     - Left Child(i)  = 2 * i + 1
-     - Right Child(i) = 2 * i + 2
-   - Max Heap: Parent >= Children -> Max is always at arr[0] in O(1).
-   - Min Heap: Parent <= Children -> Min is always at arr[0] in O(1).
-   - Insert (Heapify Up): Add at end, swap up with parent -> O(log n).
-   - Delete Root (Heapify Down): Move last item to arr[0], swap down with
-     larger (Max Heap) or smaller (Min Heap) child -> O(log n).
+1. WHAT IS A HEAP? (22.cpp, 23.cpp)
+   A Heap is a tree packed neatly into an array (no gaps, filled top-to-bottom
+   and left-to-right).
 
-2. Heap Sort (24.cpp)
-   - Phase 1 (Build Max Heap): Start at last non-leaf (n/2 - 1) down to 0,
-     heapify each. Takes O(n) linear time.
-   - Phase 2 (Extract): Swap arr[0] with arr[i] (i = n-1 down to 1) and
-     heapify(0) on remaining size i. Takes O(n log n).
-   - Total Time: O(n log n) ALWAYS (best, avg, worst) | Space: O(log n) stack.
+   - Max Heap (22.cpp): Every parent is BIGGER than its children.
+     So the BIGGEST number in the whole heap is always at index 0 (top)!
+   - Min Heap (23.cpp): Every parent is SMALLER than its children.
+     So the SMALLEST number in the whole heap is always at index 0 (top)!
+
+   Array Index Trick (no pointers needed!):
+     For a node at index i:
+       Parent      = (i - 1) / 2
+       Left child  = 2 * i + 1
+       Right child = 2 * i + 2
+
+   - Insert: Put new item at the end, then bubble it UP ("Heapify Up") by
+     swapping with its parent until the parent is bigger (Max Heap).
+   - Delete Root: Take out index 0, put the LAST item in index 0, then push
+     it DOWN ("Heapify Down") by swapping with its bigger child.
+
+2. HEAP SORT (24.cpp)
+   1. Turn the messy array into a Max Heap (biggest number rises to index 0).
+   2. Swap index 0 (biggest) with the LAST spot so the biggest locks in at
+      the end.
+   3. Ignore that locked last spot, fix the smaller heap at index 0, and
+      repeat until the whole array is sorted! Always O(n log n).
 
 
 ==============================================================================
 UNIT VI : GRAPHS
 ==============================================================================
 
-1. Graph Representations (25.cpp - 28.cpp)
-   - Adjacency Matrix (25.cpp): V x V table. Edge check O(1), Space O(V^2).
-     Best for dense graphs.
-   - Adjacency List (26-28.cpp): Array of linked lists. Space O(V + E).
-     Best for sparse graphs.
+1. WHAT IS A GRAPH?
+   Just dots (vertices/nodes) connected by lines (edges). Like cities and
+   roads (each road can have a distance/weight).
+
+   Two ways to store a graph in code:
+   - Adjacency Matrix (25.cpp): A grid table. Put 1 if road exists, 0 if not.
+     Easy to check, but wastes space if there are few roads.
+   - Adjacency List (26, 27, 28): Each city has a small linked list of ONLY
+     the cities it directly connects to. Saves memory!
 
 2. BFS vs DFS (25.cpp)
-   - BFS: Uses Queue, visits level-by-level, finds shortest hops in
-     unweighted graphs. Time on Matrix: O(V^2) (O(V + E) on List).
-   - DFS: Uses Recursion/Stack, goes deep before backtracking. Time: O(V^2).
+   - BFS (Breadth-First Search): Like ripples in water—visit all neighbors
+     1 step away first, then 2 steps away, etc. Uses a QUEUE.
+   - DFS (Depth-First Search): Like exploring a maze—keep walking forward
+     down one path until you hit a dead end, then step back and try another
+     turn. Uses RECURSION (or a STACK).
 
-3. Spanning Tree & MST (26.cpp, 27.cpp)
-   - Spanning Tree: Connects all V vertices with V - 1 edges and NO cycles.
-   - MST: Spanning tree with minimum sum of edge weights.
+3. MINIMUM SPANNING TREE - MST (26.cpp, 27.cpp)
+   Goal: Connect ALL cities using roads with the SMALLEST total road cost
+   (no loops/cycles allowed, so V cities need exactly V - 1 roads).
+
    - Prim's Algorithm (26.cpp):
-     - Grows one tree from vertex 0, picking the cheapest edge from visited
-       to unvisited vertices. Time (array scan): O(V^2).
+     Start at city 0. Always pick the cheapest road that connects ANY city
+     you already reached to a NEW city you haven't reached yet. Repeat until
+     all cities are connected.
+
    - Kruskal's Algorithm (27.cpp):
-     - Extracts unique edges (u < v), sorts edges by weight, adds cheapest
-       edge that does NOT form a cycle (checked via findParent roots).
-     - Cycle exists iff findParent(u) == findParent(v).
+     List ALL roads from cheapest to most expensive. Pick the cheapest road
+     one by one—ONLY add it if those two cities aren't already connected
+     (adding it wouldn't form a loop/cycle).
 
-4. Dijkstra's Shortest Path (28.cpp)
-   - Greedy single-source shortest path; works ONLY for non-negative weights.
-   - Picks unvisited vertex u with minimum dist[u], marks visited, and
-     relaxes neighbors: if dist[u] + w < dist[v], update dist[v] and parent[v].
-   - Time (array scan): O(V^2). Reconstructs path backward via parent[].
-
-
-==============================================================================
-MASTER COMPLEXITY SUMMARY
-==============================================================================
-Algorithm / Operation         Best        Average     Worst       Space
-------------------------------------------------------------------------------
-Simple Transpose              O(c*t)      O(c*t)      O(c*t)      O(t)
-Fast Transpose                O(c+t)      O(c+t)      O(c+t)      O(c+t)
-Divide & Conquer Min/Max      O(n)        O(n)        O(n)        O(log n)
-Quick Sort                    O(n log n)  O(n log n)  O(n^2)      O(log n)/O(n)
-Merge Sort                    O(n log n)  O(n log n)  O(n log n)  O(n)
-Hash Insert / Search          O(1)        O(1)        O(n)        O(n)
-Infix->Postfix / Eval         O(n)        O(n)        O(n)        O(n)
-Circular Queue Enq / Deq      O(1)        O(1)        O(1)        O(n)
-BST Search / Insert / Delete  O(log n)    O(log n)    O(n)        O(h)
-Heap Insert / Delete Root     O(log n)    O(log n)    O(log n)    O(n)
-Heap Sort                     O(n log n)  O(n log n)  O(n log n)  O(log n)
-BFS / DFS (Adj Matrix)        O(V^2)      O(V^2)      O(V^2)      O(V^2)
-Prim's / Dijkstra (no heap)   O(V^2)      O(V^2)      O(V^2)      O(V+E)
-
-
-==============================================================================
-TOP 10 QUICK VIVA QUESTIONS & ANSWERS
-==============================================================================
-1. Why is Fast Transpose faster than Simple Transpose?
-   -> Simple Transpose scans all n terms for every column O(cols * n); Fast
-      Transpose precomputes starting positions and places every term in 1 pass
-      O(cols + n).
-
-2. Why does Merge Sort guarantee O(n log n) while Quick Sort can hit O(n^2)?
-   -> Merge Sort always splits at the exact midpoint; Quick Sort's pivot can
-      split unevenly (1 and n-1) on already-sorted input.
-
-3. Why sort appointments using pointer manipulation instead of swapping data?
-   -> Swapping links takes O(1) pointer updates regardless of how large each
-      appointment record is.
-
-4. Difference between Linear Probing and Chaining Without Replacement?
-   -> Linear Probing scans sequentially past unrelated keys; Chaining Without
-      Replacement links keys of the same hash via chain indices without
-      displacing foreign occupants at home.
-
-5. Why does Postfix need no parentheses?
-   -> Operator order is uniquely fixed by position; evaluation simply scans
-      left-to-right with one stack.
-
-6. Why pop op2 first and op1 second during Postfix evaluation?
-   -> In "a b -", 'a' was pushed first and 'b' second, so 'b' (op2) is on top
-      of the stack; doing op1 - op2 gives a - b.
-
-7. Why Circular Queue instead of Linear Array Queue?
-   -> In a linear array queue, slots freed at the front cannot be reused once
-      rear hits the end; circular wrap-around reuses them.
-
-8. How do you delete a BST node with two children?
-   -> Replace its value with its Inorder Successor (smallest node in its right
-      subtree) or Inorder Predecessor, then delete that successor node.
-
-9. Why does Build Max Heap start from index (n/2 - 1) down to 0?
-   -> Indices n/2 to n-1 are leaf nodes, which are already valid 1-node heaps.
-
-10. When does Dijkstra's algorithm fail?
-    -> When the graph contains negative edge weights (greedy finalization of
-       the closest node assumes adding more edges cannot reduce cost).
+4. DIJKSTRA'S SHORTEST PATH (28.cpp)
+   Goal: Find the shortest total distance from ONE starting city (src) to
+   a target city (dest).
+   How it works:
+   - Start with distance 0 to src and "infinity" (999999) to everywhere else.
+   - Always pick the closest unvisited city u. Its distance is now final!
+   - Check every neighbor of u: if going THROUGH u is shorter than what we
+     knew before, update that neighbor's distance (this is called Relaxation).
+   - Important rule: Only works when all road weights are >= 0 (no negative
+     distances!).
