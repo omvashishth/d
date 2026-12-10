@@ -2,7 +2,8 @@
 using namespace std;
 
 struct Seat {
-    int no, booked;
+    int no;
+    int booked;
     Seat *prev, *next;
 };
 
@@ -15,13 +16,21 @@ void init() {
         Seat* tail = NULL;
         for (int s = 1; s <= 8; s++) {
             seed = (seed * 17 + 13) % 100;
-            Seat* n = new Seat{s, (seed % 4 == 0), NULL, NULL};
-            if (!head[r]) {
-                head[r] = tail = n;
-                n->next = n->prev = n;
+            Seat* n = new Seat;
+            n->no = s;
+            if (seed % 4 == 0) n->booked = 1;
+            else n->booked = 0;
+
+            if (head[r] == NULL) {
+                head[r] = n;
+                tail = n;
+                n->next = n;
+                n->prev = n;
             } else {
-                n->prev = tail; n->next = head[r];
-                tail->next = n; head[r]->prev = n;
+                n->prev = tail;
+                n->next = head[r];
+                tail->next = n;
+                head[r]->prev = n;
                 tail = n;
             }
         }
@@ -33,7 +42,9 @@ void display() {
         cout << "Row " << r + 1 << ": ";
         Seat* p = head[r];
         do {
-            cout << p->no << (p->booked ? "[X] " : "[O] ");
+            cout << p->no;
+            if (p->booked == 1) cout << "[X] ";
+            else cout << "[O] ";
             p = p->next;
         } while (p != head[r]);
         cout << "\n";
@@ -56,20 +67,32 @@ int main() {
     do {
         cout << "\n1.Display 2.Book 3.Cancel 0.Exit: ";
         cin >> ch;
-        if (ch == 1) display();
-        else if (ch == 2) {
-            cout << "How many seats: "; cin >> cnt;
+        if (ch == 1) {
+            display();
+        } else if (ch == 2) {
+            cout << "How many seats: ";
+            cin >> cnt;
             for (int i = 0; i < cnt; i++) {
+                cout << "Enter row and seat: ";
                 cin >> r >> s;
                 Seat* p = findSeat(r, s);
-                if (p && !p->booked) { p->booked = 1; cout << "Booked\n"; }
-                else cout << "Unavailable\n";
+                if (p != NULL && p->booked == 0) {
+                    p->booked = 1;
+                    cout << "Booked\n";
+                } else {
+                    cout << "Unavailable\n";
+                }
             }
         } else if (ch == 3) {
+            cout << "Enter row and seat to cancel: ";
             cin >> r >> s;
             Seat* p = findSeat(r, s);
-            if (p && p->booked) { p->booked = 0; cout << "Cancelled\n"; }
-            else cout << "Not booked\n";
+            if (p != NULL && p->booked == 1) {
+                p->booked = 0;
+                cout << "Cancelled\n";
+            } else {
+                cout << "Not booked\n";
+            }
         }
     } while (ch != 0);
     return 0;

@@ -13,7 +13,10 @@ bool isEmpty() {
 }
 
 void record(int price) {
-    top = new Node{price, top};
+    Node* n = new Node;
+    n->price = price;
+    n->next = top;
+    top = n;
 }
 
 int remove() {
@@ -35,10 +38,18 @@ int main() {
     do {
         cout << "\n1.record 2.remove 3.latest 4.isEmpty 0.Exit: ";
         cin >> ch;
-        if (ch == 1) { cin >> p; record(p); }
-        else if (ch == 2) cout << "Removed: " << remove() << "\n";
-        else if (ch == 3) cout << "Latest: " << latest() << "\n";
-        else if (ch == 4) cout << (isEmpty() ? "Empty" : "Not Empty") << "\n";
+        if (ch == 1) {
+            cout << "Enter price: ";
+            cin >> p;
+            record(p);
+        } else if (ch == 2) {
+            cout << "Removed: " << remove() << "\n";
+        } else if (ch == 3) {
+            cout << "Latest: " << latest() << "\n";
+        } else if (ch == 4) {
+            if (isEmpty()) cout << "Empty\n";
+            else cout << "Not Empty\n";
+        }
     } while (ch != 0);
     return 0;
 }

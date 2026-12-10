@@ -6,31 +6,43 @@ struct Node {
     Node *left, *right;
 };
 
+Node* newNode(int val) {
+    Node* n = new Node;
+    n->data = val;
+    n->left = NULL;
+    n->right = NULL;
+    return n;
+}
+
 Node* insert(Node* root, int val) {
-    if (!root) return new Node{val, NULL, NULL};
+    if (root == NULL) return newNode(val);
     if (val < root->data) root->left = insert(root->left, val);
     else if (val > root->data) root->right = insert(root->right, val);
     return root;
 }
 
 Node* findMin(Node* root) {
-    while (root->left) root = root->left;
+    while (root->left != NULL) {
+        root = root->left;
+    }
     return root;
 }
 
 Node* deleteNode(Node* root, int key) {
-    if (!root) return NULL;
-    if (key < root->data) root->left = deleteNode(root->left, key);
-    else if (key > root->data) root->right = deleteNode(root->right, key);
-    else {
-        if (!root->left && !root->right) {
+    if (root == NULL) return NULL;
+    if (key < root->data) {
+        root->left = deleteNode(root->left, key);
+    } else if (key > root->data) {
+        root->right = deleteNode(root->right, key);
+    } else {
+        if (root->left == NULL && root->right == NULL) {
             delete root;
             return NULL;
-        } else if (!root->left) {
+        } else if (root->left == NULL) {
             Node* t = root->right;
             delete root;
             return t;
-        } else if (!root->right) {
+        } else if (root->right == NULL) {
             Node* t = root->left;
             delete root;
             return t;
@@ -44,7 +56,7 @@ Node* deleteNode(Node* root, int key) {
 }
 
 void inorder(Node* root) {
-    if (!root) return;
+    if (root == NULL) return;
     inorder(root->left);
     cout << root->data << " ";
     inorder(root->right);
@@ -55,12 +67,21 @@ int main() {
     int n, val, key;
     cout << "Enter number of nodes: ";
     cin >> n;
-    for (int i = 0; i < n; i++) { cin >> val; root = insert(root, val); }
+    for (int i = 0; i < n; i++) {
+        cin >> val;
+        root = insert(root, val);
+    }
 
-    cout << "Inorder: "; inorder(root); cout << "\n";
+    cout << "Inorder: ";
+    inorder(root);
+    cout << "\n";
+
     cout << "Enter value to delete: ";
     cin >> key;
     root = deleteNode(root, key);
-    cout << "After delete: "; inorder(root); cout << "\n";
+
+    cout << "After delete: ";
+    inorder(root);
+    cout << "\n";
     return 0;
 }
