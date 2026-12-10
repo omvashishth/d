@@ -56,6 +56,7 @@ int main() {
     float a[50];
     cout << "Enter number of students: ";
     cin >> n;
+    if (n <= 0 || n > 50) return 0;
     cout << "Enter marks:\n";
     for (int i = 0; i < n; i++) cin >> a[i];
 

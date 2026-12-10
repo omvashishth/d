@@ -44,8 +44,10 @@ int main() {
     int total = 0;
     cout << "Prim's MST:\n";
     for (int i = 1; i < V; i++) {
-        cout << parent[i] << " - " << i << " : " << key[i] << "\n";
-        total += key[i];
+        if (parent[i] != -1) {
+            cout << parent[i] << " - " << i << " : " << key[i] << "\n";
+            total += key[i];
+        }
     }
     cout << "Total Cost = " << total << "\n";
     return 0;

@@ -8,19 +8,21 @@ struct Node {
 
 Node* adj[20];
 
-void addEdge(int u, int v, int w) {
+void addEdge(int u, int v, int w, int dir) {
     adj[u] = new Node{v, w, adj[u]};
-    adj[v] = new Node{u, w, adj[v]};
+    if (!dir) adj[v] = new Node{u, w, adj[v]};
 }
 
 int main() {
-    int V, E, u, v, w, src, dest;
+    int V, E, u, v, w, src, dest, dir;
     cout << "Enter vertices and edges: ";
     cin >> V >> E;
+    cout << "Directed graph? (1=Yes, 0=No): ";
+    cin >> dir;
     for (int i = 0; i < V; i++) adj[i] = NULL;
     for (int i = 0; i < E; i++) {
         cin >> u >> v >> w;
-        addEdge(u, v, w);
+        addEdge(u, v, w, dir);
     }
 
     cout << "Enter source and destination: ";

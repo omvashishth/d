@@ -18,7 +18,10 @@ int main() {
             if (ch == '+') st[++top] = a + b;
             else if (ch == '-') st[++top] = a - b;
             else if (ch == '*') st[++top] = a * b;
-            else if (ch == '/') st[++top] = a / b;
+            else if (ch == '/') {
+                if (b == 0) { cout << "Division by zero\n"; return 0; }
+                st[++top] = a / b;
+            }
         }
     }
 

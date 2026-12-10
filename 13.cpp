@@ -31,9 +31,10 @@ int main() {
             st[++top] = ch;
         } else if (ch == ')') {
             while (top != -1 && st[top] != '(') post += st[top--];
-            top--;
+            if (top != -1) top--;
         } else {
-            while (top != -1 && st[top] != '(' && prec(st[top]) >= prec(ch)) {
+            while (top != -1 && st[top] != '(' &&
+                   (prec(st[top]) > prec(ch) || (prec(st[top]) == prec(ch) && ch != '^'))) {
                 post += st[top--];
             }
             st[++top] = ch;

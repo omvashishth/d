@@ -72,15 +72,29 @@ public:
         head = sorted;
     }
 
-    void displayAvailable() {
-        sortPointers();
+    void displayAvailable() const {
+        int s[50], e[50], cnt = 0;
+        for (Appt* p = head; p && cnt < 50; p = p->next) {
+            s[cnt] = p->start;
+            e[cnt] = p->end;
+            cnt++;
+        }
+        for (int i = 0; i < cnt - 1; i++) {
+            for (int j = i + 1; j < cnt; j++) {
+                if (s[j] < s[i]) {
+                    int ts = s[i], te = e[i];
+                    s[i] = s[j]; e[i] = e[j];
+                    s[j] = ts; e[j] = te;
+                }
+            }
+        }
         int cur = dayStart;
         cout << "Available slots:\n";
-        for (Appt* p = head; p; p = p->next) {
-            if (p->start - cur >= minDur) {
-                printTime(cur); cout << " - "; printTime(p->start); cout << "\n";
+        for (int i = 0; i < cnt; i++) {
+            if (s[i] - cur >= minDur) {
+                printTime(cur); cout << " - "; printTime(s[i]); cout << "\n";
             }
-            if (p->end > cur) cur = p->end;
+            if (e[i] > cur) cur = e[i];
         }
         if (dayEnd - cur >= minDur) {
             printTime(cur); cout << " - "; printTime(dayEnd); cout << "\n";

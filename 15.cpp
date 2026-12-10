@@ -41,6 +41,7 @@ void display() {
 int main() {
     cout << "Enter max orders (n): ";
     cin >> n;
+    if (n <= 0 || n > 50) return 0;
     int ch, id = 1;
     do {
         cout << "\n1.Place Order 2.Serve Order 3.Display 0.Exit: ";

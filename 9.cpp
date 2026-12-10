@@ -15,6 +15,11 @@ void insertTerm(Node* &head, int c, int e) {
     }
     if (curr && curr->e == e) {
         curr->c += c;
+        if (curr->c == 0) {
+            if (!prev) head = curr->next;
+            else prev->next = curr->next;
+            delete curr;
+        }
     } else {
         Node* n = new Node{c, e, curr};
         if (!prev) head = n;

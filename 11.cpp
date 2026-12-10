@@ -32,15 +32,21 @@ void insert(int id, string name) {
         return;
     }
 
-    ht[pos] = {id, name, -1};
-
     int curr = home;
-    while (ht[curr].id % 10 != home) {
+    bool foundChain = false;
+    do {
+        if (ht[curr].id != -1 && ht[curr].id % 10 == home) {
+            foundChain = true;
+            break;
+        }
         curr = (curr + 1) % 10;
-        if (curr == home) return;
+    } while (curr != home);
+
+    if (foundChain) {
+        while (ht[curr].chain != -1) curr = ht[curr].chain;
+        ht[curr].chain = pos;
     }
-    while (ht[curr].chain != -1) curr = ht[curr].chain;
-    ht[curr].chain = pos;
+    ht[pos] = {id, name, -1};
     cout << "Inserted at " << pos << "\n";
 }
 
