@@ -1,54 +1,96 @@
 #include <iostream>
 using namespace std;
 
-struct Emp {
+struct Employee {
     char name[50];
-    float h, w, avg;
+    float height;
+    float weight;
+    float avg;
 };
 
-void mergeArr(Emp a[], int l, int m, int r) {
-    Emp L[50], R[50];
-    int n1 = m - l + 1, n2 = r - m;
-    for (int i = 0; i < n1; i++) L[i] = a[l + i];
-    for (int j = 0; j < n2; j++) R[j] = a[m + 1 + j];
+void merge(Employee arr[], int low, int mid, int high, int &comp) {
+    Employee temp[100];
+    int i = low;
+    int j = mid + 1;
+    int k = 0;
 
-    int i = 0, j = 0, k = l;
-    while (i < n1 && j < n2) {
-        if (L[i].avg <= R[j].avg) a[k++] = L[i++];
-        else a[k++] = R[j++];
+    while (i <= mid && j <= high) {
+        comp++;
+        if (arr[i].avg <= arr[j].avg) {
+            temp[k] = arr[i];
+            i++;
+        } else {
+            temp[k] = arr[j];
+            j++;
+        }
+        k++;
     }
-    while (i < n1) a[k++] = L[i++];
-    while (j < n2) a[k++] = R[j++];
+
+    while (i <= mid) {
+        temp[k] = arr[i];
+        i++;
+        k++;
+    }
+
+    while (j <= high) {
+        temp[k] = arr[j];
+        j++;
+        k++;
+    }
+
+    for (int p = 0; p < k; p++) {
+        arr[low + p] = temp[p];
+    }
 }
 
-void mergeSort(Emp a[], int l, int r) {
-    if (l < r) {
-        int m = (l + r) / 2;
-        mergeSort(a, l, m);
-        mergeSort(a, m + 1, r);
-        mergeArr(a, l, m, r);
+void mergeSort(Employee arr[], int low, int high, int &comp) {
+    if (low < high) {
+        int mid = (low + high) / 2;
+        mergeSort(arr, low, mid, comp);
+        mergeSort(arr, mid + 1, high, comp);
+        merge(arr, low, mid, high, comp);
     }
 }
 
 int main() {
     int n;
-    Emp e[50];
-    cout << "Enter number of employees: ";
+    Employee emp[100];
+
+    cout << "Enter number of employees (max 100): ";
     cin >> n;
-    for (int i = 0; i < n; i++) {
-        cout << "Enter name, height, weight: ";
-        cin >> e[i].name >> e[i].h >> e[i].w;
-        e[i].avg = (e[i].h + e[i].w) / 2.0;
+
+    if (n <= 0 || n > 100) {
+        cout << "Invalid number of employees!\n";
+        return 0;
     }
 
-    mergeSort(e, 0, n - 1);
-
-    cout << "\nSorted Employees (by avg):\n";
     for (int i = 0; i < n; i++) {
-        cout << e[i].name << "\t" << e[i].h << "\t" << e[i].w << "\t" << e[i].avg << "\n";
+        cout << "\nEmployee " << (i + 1) << " Name: ";
+        cin >> emp[i].name;
+        cout << "Height: ";
+        cin >> emp[i].height;
+        cout << "Weight: ";
+        cin >> emp[i].weight;
+        emp[i].avg = (emp[i].height + emp[i].weight) / 2.0f;
     }
 
-    cout << "\nTime Complexity: O(n log n) in best, average and worst case.\n";
-    cout << "Merge sort divides in log n steps and merges in O(n), so it is faster than O(n^2) sorts.\n";
+    int comp = 0;
+    mergeSort(emp, 0, n - 1, comp);
+
+    cout << "\nSorted Employees (by Average of Height and Weight):\n";
+    cout << "Name\tHeight\tWeight\tAverage\n";
+    for (int i = 0; i < n; i++) {
+        cout << emp[i].name << "\t" << emp[i].height << "\t" << emp[i].weight << "\t" << emp[i].avg << endl;
+    }
+
+    cout << "\n--- Time Complexity Analysis ---\n";
+    cout << "Observed Comparisons: " << comp << endl;
+    cout << "Best Case: O(n log n)\n";
+    cout << "Average Case: O(n log n)\n";
+    cout << "Worst Case: O(n log n)\n";
+    cout << "Justification: Merge Sort always divides the list into two equal halves (log2(n) levels)\n";
+    cout << "and merges sorted halves in linear O(n) time per level. Therefore, unlike O(n^2) methods\n";
+    cout << "such as Bubble or Insertion Sort, it guarantees O(n log n) time even in the worst case.\n";
+
     return 0;
 }

@@ -3,67 +3,66 @@ using namespace std;
 
 struct Faculty {
     int id;
-    char name[50];
+    char name[30];
 };
 
-Faculty ht[10];
+Faculty table[50];
+int n;
 
-void copyStr(char d[], const char s[]) {
-    int i = 0;
-    while (s[i] != '\0') { d[i] = s[i]; i++; }
-    d[i] = '\0';
-}
-
-void init() {
-    for (int i = 0; i < 10; i++) {
-        ht[i].id = -1;
-        ht[i].name[0] = '\0';
-    }
-}
-
-void insert(int id, const char name[]) {
-    int idx = id % 10;
-    for (int i = 0; i < 10; i++) {
-        int pos = (idx + i) % 10;
-        if (ht[pos].id == -1) {
-            ht[pos].id = id;
-            copyStr(ht[pos].name, name);
-            cout << "Inserted at index " << pos << "\n";
+void insert() {
+    int id;
+    cout << "Enter Faculty ID: ";
+    cin >> id;
+    int home = (id % n + n) % n;
+    for (int i = 0; i < n; i++) {
+        int pos = (home + i) % n;
+        if (table[pos].id == -1) {
+            table[pos].id = id;
+            cout << "Enter Name: ";
+            cin >> table[pos].name;
+            cout << "Inserted at index " << pos << endl;
             return;
         }
     }
-    cout << "Hash table full.\n";
+    cout << "Table full!\n";
 }
 
-void search(int id) {
-    int idx = id % 10;
-    for (int i = 0; i < 10; i++) {
-        int pos = (idx + i) % 10;
-        if (ht[pos].id == -1) break;
-        if (ht[pos].id == id) {
-            cout << "Found at " << pos << ": " << ht[pos].name << "\n";
+void search() {
+    int id;
+    cout << "Enter ID to search: ";
+    cin >> id;
+    int home = (id % n + n) % n;
+    for (int i = 0; i < n; i++) {
+        int pos = (home + i) % n;
+        if (table[pos].id == -1) break;
+        if (table[pos].id == id) {
+            cout << "Found at index " << pos << ": " << table[pos].name << endl;
             return;
         }
     }
-    cout << "Not found.\n";
+    cout << "Not found!\n";
 }
 
 void display() {
-    for (int i = 0; i < 10; i++) {
-        cout << i << ": " << ht[i].id << " " << ht[i].name << "\n";
+    cout << "\nIndex\tID\tName\n";
+    for (int i = 0; i < n; i++) {
+        if (table[i].id != -1) cout << i << "\t" << table[i].id << "\t" << table[i].name << endl;
+        else cout << i << "\t-\t-\n";
     }
 }
 
 int main() {
-    init();
-    int ch, id;
-    char name[50];
+    cout << "Enter table size (max 50): ";
+    cin >> n;
+    for (int i = 0; i < n; i++) table[i].id = -1;
+
+    int ch;
     do {
-        cout << "\n1.Insert 2.Search 3.Display 0.Exit: ";
+        cout << "\n1.Insert  2.Search  3.Display  4.Exit\nChoice: ";
         cin >> ch;
-        if (ch == 1) { cin >> id >> name; insert(id, name); }
-        else if (ch == 2) { cin >> id; search(id); }
+        if (ch == 1) insert();
+        else if (ch == 2) search();
         else if (ch == 3) display();
-    } while (ch != 0);
+    } while (ch != 4);
     return 0;
 }

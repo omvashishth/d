@@ -1,79 +1,125 @@
 #include <iostream>
 using namespace std;
 
-int pass = 0;
+struct MinMax {
+    float minVal;
+    float maxVal;
+};
 
-void printArr(const float a[], int n) {
-    for (int i = 0; i < n; i++) {
-        cout << a[i] << " ";
-    }
-    cout << "\n";
+void swapFloat(float &a, float &b) {
+    float temp = a;
+    a = b;
+    b = temp;
 }
 
-int partition(float a[], int low, int high, int n) {
-    float pivot = a[high];
-    int i = low - 1;
-    for (int j = low; j < high; j++) {
-        if (a[j] <= pivot) {
+void displayArray(float arr[], int n) {
+    for (int i = 0; i < n; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << endl;
+}
+
+MinMax findMinMax(float arr[], int low, int high) {
+    MinMax result;
+    if (low == high) {
+        result.minVal = arr[low];
+        result.maxVal = arr[low];
+        return result;
+    }
+    if (high == low + 1) {
+        if (arr[low] < arr[high]) {
+            result.minVal = arr[low];
+            result.maxVal = arr[high];
+        } else {
+            result.minVal = arr[high];
+            result.maxVal = arr[low];
+        }
+        return result;
+    }
+
+    int mid = (low + high) / 2;
+    MinMax left = findMinMax(arr, low, mid);
+    MinMax right = findMinMax(arr, mid + 1, high);
+
+    result.minVal = (left.minVal < right.minVal) ? left.minVal : right.minVal;
+    result.maxVal = (left.maxVal > right.maxVal) ? left.maxVal : right.maxVal;
+    return result;
+}
+
+int partition(float arr[], int low, int high, int n, int &pass, int &comp, int &swaps) {
+    float pivot = arr[low];
+    int i = low + 1;
+    int j = high;
+
+    while (i <= j) {
+        while (i <= high && arr[i] <= pivot) {
+            comp++;
             i++;
-            float temp = a[i];
-            a[i] = a[j];
-            a[j] = temp;
+        }
+        while (j > low && arr[j] > pivot) {
+            comp++;
+            j--;
+        }
+        if (i < j) {
+            swapFloat(arr[i], arr[j]);
+            swaps++;
         }
     }
-    float temp = a[i + 1];
-    a[i + 1] = a[high];
-    a[high] = temp;
+    swapFloat(arr[low], arr[j]);
+    swaps++;
 
+    cout << "Pass " << pass << " (pivot = " << pivot << "): ";
+    displayArray(arr, n);
     pass++;
-    cout << "Pass " << pass << ": ";
-    printArr(a, n);
-    return i + 1;
+    return j;
 }
 
-void quickSort(float a[], int low, int high, int n) {
+void quickSort(float arr[], int low, int high, int n, int &pass, int &comp, int &swaps) {
     if (low < high) {
-        int pi = partition(a, low, high, n);
-        quickSort(a, low, pi - 1, n);
-        quickSort(a, pi + 1, high, n);
+        int p = partition(arr, low, high, n, pass, comp, swaps);
+        quickSort(arr, low, p - 1, n, pass, comp, swaps);
+        quickSort(arr, p + 1, high, n, pass, comp, swaps);
     }
-}
-
-void minMax(const float a[], int low, int high, float &mn, float &mx) {
-    if (low == high) {
-        mn = a[low];
-        mx = a[low];
-        return;
-    }
-    int mid = (low + high) / 2;
-    float mn1, mx1, mn2, mx2;
-    minMax(a, low, mid, mn1, mx1);
-    minMax(a, mid + 1, high, mn2, mx2);
-
-    if (mn1 < mn2) mn = mn1;
-    else mn = mn2;
-
-    if (mx1 > mx2) mx = mx1;
-    else mx = mx2;
 }
 
 int main() {
     int n;
-    float a[50], mn, mx;
-    cout << "Enter number of students: ";
-    cin >> n;
-    if (n <= 0 || n > 50) return 0;
+    float marks[100];
 
-    cout << "Enter marks:\n";
-    for (int i = 0; i < n; i++) {
-        cin >> a[i];
+    cout << "Enter number of students (max 100): ";
+    cin >> n;
+
+    if (n <= 0 || n > 100) {
+        cout << "Invalid number of students!\n";
+        return 0;
     }
 
-    minMax(a, 0, n - 1, mn, mx);
-    cout << "Min = " << mn << ", Max = " << mx << "\n\n";
+    cout << "Enter marks of " << n << " students:\n";
+    for (int i = 0; i < n; i++) {
+        cin >> marks[i];
+    }
 
-    quickSort(a, 0, n - 1, n);
-    cout << "\nSorted Marks: ";
-    printArr(a, n);
+    MinMax mm = findMinMax(marks, 0, n - 1);
+    cout << "\nUsing Divide and Conquer (Recursive):\n";
+    cout << "Minimum Marks = " << mm.minVal << endl;
+    cout << "Maximum Marks = " << mm.maxVal << endl;
+
+    cout << "\nInitial Marks: ";
+    displayArray(marks, n);
+
+    int pass = 1, comp = 0, swaps = 0;
+    cout << "\nQuick Sort Pass-by-Pass Analysis:\n";
+    quickSort(marks, 0, n - 1, n, pass, comp, swaps);
+
+    cout << "\nSorted Marks (Ascending): ";
+    displayArray(marks, n);
+
+    cout << "\nAnalysis:\n";
+    cout << "Total Partition Passes: " << (pass - 1) << endl;
+    cout << "Total Comparisons: " << comp << endl;
+    cout << "Total Swaps: " << swaps << endl;
+    cout << "Best / Average Case Time Complexity: O(n log n)\n";
+    cout << "Worst Case Time Complexity: O(n^2)\n";
+
     return 0;
 }

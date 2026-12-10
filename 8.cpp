@@ -6,69 +6,83 @@ struct Node {
     Node* next;
 };
 
-bool exists(Node* head, int r) {
-    while (head != NULL) {
-        if (head->roll == r) return true;
-        head = head->next;
+int exists(Node* h, int r) {
+    while (h != NULL) {
+        if (h->roll == r) return 1;
+        h = h->next;
     }
-    return false;
+    return 0;
 }
 
-void insert(Node* &head, int r) {
-    if (!exists(head, r)) {
-        Node* n = new Node;
-        n->roll = r;
-        n->next = head;
-        head = n;
+void insert(Node* &h, int r) {
+    if (exists(h, r)) return;
+    Node* n = new Node;
+    n->roll = r;
+    n->next = NULL;
+    if (h == NULL) {
+        h = n;
+        return;
     }
+    Node* t = h;
+    while (t->next != NULL) t = t->next;
+    t->next = n;
 }
 
-void display(Node* head) {
-    while (head != NULL) {
-        cout << head->roll << " ";
-        head = head->next;
+void display(Node* h) {
+    if (h == NULL) {
+        cout << "None\n";
+        return;
     }
-    cout << "\n";
+    while (h != NULL) {
+        cout << h->roll << " ";
+        h = h->next;
+    }
+    cout << endl;
 }
 
 int main() {
-    int total, nA, nB, r, uniCount = 0;
-    Node *A = NULL, *B = NULL, *both = NULL, *either = NULL, *uni = NULL;
+    int total, nA, nB, r;
+    Node *A = NULL, *B = NULL, *both = NULL, *sym = NULL;
 
-    cout << "Enter total students: ";
+    cout << "Total students: ";
     cin >> total;
-
-    cout << "Cricket count and rolls: ";
+    cout << "Count of Cricket students (Set A): ";
     cin >> nA;
+    cout << "Enter roll numbers: ";
     for (int i = 0; i < nA; i++) {
         cin >> r;
         insert(A, r);
-        insert(uni, r);
     }
 
-    cout << "Football count and rolls: ";
+    cout << "Count of Football students (Set B): ";
     cin >> nB;
+    cout << "Enter roll numbers: ";
     for (int i = 0; i < nB; i++) {
         cin >> r;
         insert(B, r);
-        insert(uni, r);
     }
 
-    for (Node* p = A; p != NULL; p = p->next) {
-        if (exists(B, p->roll)) insert(both, p->roll);
-        else insert(either, p->roll);
+    int countA = 0, countB = 0, countBoth = 0;
+    for (Node* t = A; t != NULL; t = t->next) {
+        countA++;
+        if (exists(B, t->roll)) {
+            insert(both, t->roll);
+            countBoth++;
+        } else {
+            insert(sym, t->roll);
+        }
     }
-    for (Node* p = B; p != NULL; p = p->next) {
-        if (!exists(A, p->roll)) insert(either, p->roll);
-    }
-    for (Node* p = uni; p != NULL; p = p->next) {
-        uniCount++;
+    for (Node* t = B; t != NULL; t = t->next) {
+        countB++;
+        if (!exists(A, t->roll)) insert(sym, t->roll);
     }
 
-    cout << "Both: ";
+    cout << "\nBoth Cricket & Football: ";
     display(both);
-    cout << "Either not both: ";
-    display(either);
-    cout << "Neither: " << (total - uniCount) << "\n";
+    cout << "Either Cricket or Football (not both): ";
+    display(sym);
+    int neither = total - (countA + countB - countBoth);
+    cout << "Neither Cricket nor Football (count): " << (neither < 0 ? 0 : neither) << endl;
+
     return 0;
 }

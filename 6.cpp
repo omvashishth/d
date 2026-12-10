@@ -4,28 +4,23 @@ using namespace std;
 struct Seat {
     int no;
     int booked;
-    Seat *prev, *next;
+    Seat* prev;
+    Seat* next;
 };
 
 Seat* head[8];
 
-void init() {
-    int seed = 5;
+void create() {
     for (int r = 0; r < 8; r++) {
         head[r] = NULL;
         Seat* tail = NULL;
         for (int s = 1; s <= 8; s++) {
-            seed = (seed * 17 + 13) % 100;
             Seat* n = new Seat;
             n->no = s;
-            if (seed % 4 == 0) n->booked = 1;
-            else n->booked = 0;
-
+            n->booked = ((r * 3 + s * 5) % 4 == 0) ? 1 : 0;
             if (head[r] == NULL) {
-                head[r] = n;
-                tail = n;
-                n->next = n;
-                n->prev = n;
+                head[r] = tail = n;
+                n->next = n->prev = n;
             } else {
                 n->prev = tail;
                 n->next = head[r];
@@ -38,62 +33,65 @@ void init() {
 }
 
 void display() {
+    cout << "\nAvailable Seats:\n";
     for (int r = 0; r < 8; r++) {
         cout << "Row " << r + 1 << ": ";
-        Seat* p = head[r];
-        do {
-            cout << p->no;
-            if (p->booked == 1) cout << "[X] ";
-            else cout << "[O] ";
-            p = p->next;
-        } while (p != head[r]);
-        cout << "\n";
+        Seat* t = head[r];
+        for (int s = 1; s <= 8; s++) {
+            if (t->booked == 0) cout << t->no << " ";
+            t = t->next;
+        }
+        cout << endl;
     }
 }
 
-Seat* findSeat(int r, int s) {
-    if (r < 1 || r > 8 || s < 1 || s > 8) return NULL;
-    Seat* p = head[r - 1];
-    do {
-        if (p->no == s) return p;
-        p = p->next;
-    } while (p != head[r - 1]);
-    return NULL;
+void book() {
+    int k, r, s;
+    cout << "How many seats to book? ";
+    cin >> k;
+    for (int i = 0; i < k; i++) {
+        cout << "Enter row (1-8) and seat (1-8): ";
+        cin >> r >> s;
+        if (r < 1 || r > 8 || s < 1 || s > 8) {
+            cout << "Invalid!\n";
+            continue;
+        }
+        Seat* t = head[r - 1];
+        for (int j = 1; j < s; j++) t = t->next;
+        if (t->booked) cout << "Already booked!\n";
+        else {
+            t->booked = 1;
+            cout << "Booked Row " << r << " Seat " << s << endl;
+        }
+    }
+}
+
+void cancel() {
+    int r, s;
+    cout << "Enter row (1-8) and seat (1-8) to cancel: ";
+    cin >> r >> s;
+    if (r < 1 || r > 8 || s < 1 || s > 8) {
+        cout << "Invalid!\n";
+        return;
+    }
+    Seat* t = head[r - 1];
+    for (int j = 1; j < s; j++) t = t->next;
+    if (!t->booked) cout << "Seat is not booked!\n";
+    else {
+        t->booked = 0;
+        cout << "Cancelled Row " << r << " Seat " << s << endl;
+    }
 }
 
 int main() {
-    init();
-    int ch, cnt, r, s;
+    create();
+    int ch;
     do {
-        cout << "\n1.Display 2.Book 3.Cancel 0.Exit: ";
+        cout << "\n1.Display Available  2.Book  3.Cancel  4.Exit\nChoice: ";
         cin >> ch;
-        if (ch == 1) {
-            display();
-        } else if (ch == 2) {
-            cout << "How many seats: ";
-            cin >> cnt;
-            for (int i = 0; i < cnt; i++) {
-                cout << "Enter row and seat: ";
-                cin >> r >> s;
-                Seat* p = findSeat(r, s);
-                if (p != NULL && p->booked == 0) {
-                    p->booked = 1;
-                    cout << "Booked\n";
-                } else {
-                    cout << "Unavailable\n";
-                }
-            }
-        } else if (ch == 3) {
-            cout << "Enter row and seat to cancel: ";
-            cin >> r >> s;
-            Seat* p = findSeat(r, s);
-            if (p != NULL && p->booked == 1) {
-                p->booked = 0;
-                cout << "Cancelled\n";
-            } else {
-                cout << "Not booked\n";
-            }
-        }
-    } while (ch != 0);
+        if (ch == 1) display();
+        else if (ch == 2) book();
+        else if (ch == 3) cancel();
+    } while (ch != 4);
     return 0;
 }

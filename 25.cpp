@@ -1,60 +1,67 @@
 #include <iostream>
 using namespace std;
 
-int adj[20][20], v;
-bool vis[20];
+struct Graph {
+    int n;
+    int adj[20][20];
+};
 
-void bfs(int start) {
-    for (int i = 0; i < v; i++) vis[i] = false;
-    int q[20], front = 0, rear = 0;
-    vis[start] = true;
-    q[rear] = start;
-    rear++;
-
+void bfs(Graph &g, int start) {
+    int vis[20] = {0}, q[20], f = 0, r = 0;
+    vis[start] = 1;
+    q[r++] = start;
     cout << "BFS: ";
-    while (front < rear) {
-        int u = q[front];
-        front++;
+    while (f < r) {
+        int u = q[f++];
         cout << u << " ";
-        for (int i = 0; i < v; i++) {
-            if (adj[u][i] == 1 && !vis[i]) {
-                vis[i] = true;
-                q[rear] = i;
-                rear++;
+        for (int v = 0; v < g.n; v++) {
+            if (g.adj[u][v] == 1 && !vis[v]) {
+                vis[v] = 1;
+                q[r++] = v;
             }
         }
     }
-    cout << "\n";
+    cout << endl;
 }
 
-void dfs(int u) {
-    vis[u] = true;
+void dfs(Graph &g, int u, int vis[]) {
+    vis[u] = 1;
     cout << u << " ";
-    for (int i = 0; i < v; i++) {
-        if (adj[u][i] == 1 && !vis[i]) {
-            dfs(i);
-        }
+    for (int v = 0; v < g.n; v++) {
+        if (g.adj[u][v] == 1 && !vis[v]) dfs(g, v, vis);
     }
 }
 
 int main() {
-    int e, u, w, start;
+    Graph g;
+    int e, u, v, start;
     cout << "Enter vertices and edges: ";
-    cin >> v >> e;
+    cin >> g.n >> e;
+
+    for (int i = 0; i < g.n; i++)
+        for (int j = 0; j < g.n; j++)
+            g.adj[i][j] = 0;
+
     cout << "Enter edges (u v):\n";
     for (int i = 0; i < e; i++) {
-        cin >> u >> w;
-        adj[u][w] = 1;
-        adj[w][u] = 1;
+        cin >> u >> v;
+        g.adj[u][v] = 1;
+        g.adj[v][u] = 1;
+    }
+
+    cout << "\nAdjacency Matrix:\n";
+    for (int i = 0; i < g.n; i++) {
+        for (int j = 0; j < g.n; j++) cout << g.adj[i][j] << " ";
+        cout << endl;
     }
 
     cout << "Enter start vertex: ";
     cin >> start;
-    bfs(start);
+    bfs(g, start);
 
-    for (int i = 0; i < v; i++) vis[i] = false;
+    int vis[20] = {0};
     cout << "DFS: ";
-    dfs(start);
-    cout << "\n";
+    dfs(g, start, vis);
+    cout << endl;
     return 0;
 }

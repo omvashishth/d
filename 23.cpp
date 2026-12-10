@@ -1,85 +1,139 @@
 #include <iostream>
 using namespace std;
 
-int h[100], n = 0;
+struct MinHeap {
+    int arr[100];
+    int size;
+};
 
-void insertVal(int val) {
-    h[n] = val;
-    int i = n;
-    n++;
-    while (i > 0) {
-        int p = (i - 1) / 2;
-        if (h[i] < h[p]) {
-            int temp = h[i];
-            h[i] = h[p];
-            h[p] = temp;
-            i = p;
-        } else {
-            break;
-        }
-    }
+void initHeap(MinHeap &h) {
+    h.size = 0;
 }
 
-void deleteRoot() {
-    if (n == 0) {
-        cout << "Heap is empty\n";
+void swapInt(int &a, int &b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+void insertElement(MinHeap &h, int val) {
+    if (h.size >= 100) {
+        cout << "Heap is full!\n";
         return;
     }
-    cout << "Deleted: " << h[0] << "\n";
-    n--;
-    h[0] = h[n];
-    int i = 0;
-    while (true) {
-        int sm = i;
-        int l = 2 * i + 1;
-        int r = 2 * i + 2;
-        if (l < n && h[l] < h[sm]) sm = l;
-        if (r < n && h[r] < h[sm]) sm = r;
-        if (sm != i) {
-            int temp = h[i];
-            h[i] = h[sm];
-            h[sm] = temp;
-            i = sm;
+    int i = h.size;
+    h.arr[i] = val;
+    h.size++;
+
+    while (i > 0) {
+        int parent = (i - 1) / 2;
+        if (h.arr[i] < h.arr[parent]) {
+            swapInt(h.arr[i], h.arr[parent]);
+            i = parent;
         } else {
             break;
         }
     }
+    cout << val << " inserted into Min Heap.\n";
 }
 
-void findMax() {
-    if (n == 0) return;
-    int mx = h[0];
-    for (int i = 1; i < n; i++) {
-        if (h[i] > mx) mx = h[i];
+void deleteRoot(MinHeap &h) {
+    if (h.size == 0) {
+        cout << "Heap is empty!\n";
+        return;
     }
-    cout << "Max = " << mx << "\n";
+    int rootVal = h.arr[0];
+    h.arr[0] = h.arr[h.size - 1];
+    h.size--;
+
+    int i = 0;
+    while (true) {
+        int left = 2 * i + 1;
+        int right = 2 * i + 2;
+        int smallest = i;
+
+        if (left < h.size && h.arr[left] < h.arr[smallest]) {
+            smallest = left;
+        }
+        if (right < h.size && h.arr[right] < h.arr[smallest]) {
+            smallest = right;
+        }
+        if (smallest != i) {
+            swapInt(h.arr[i], h.arr[smallest]);
+            i = smallest;
+        } else {
+            break;
+        }
+    }
+    cout << "Deleted root element: " << rootVal << endl;
 }
 
-void display() {
-    for (int i = 0; i < n; i++) {
-        cout << h[i] << " ";
+void displayHeap(MinHeap &h) {
+    if (h.size == 0) {
+        cout << "Heap is empty!\n";
+        return;
     }
-    cout << "\n";
+    cout << "Min Heap elements: ";
+    for (int i = 0; i < h.size; i++) {
+        cout << h.arr[i] << " ";
+    }
+    cout << endl;
+}
+
+void findMaxAndMin(MinHeap &h) {
+    if (h.size == 0) {
+        cout << "Heap is empty!\n";
+        return;
+    }
+    int maxVal = h.arr[0];
+    for (int i = 1; i < h.size; i++) {
+        if (h.arr[i] > maxVal) {
+            maxVal = h.arr[i];
+        }
+    }
+    cout << "Minimum element (root) = " << h.arr[0] << endl;
+    cout << "Maximum element in Min Heap = " << maxVal << endl;
 }
 
 int main() {
-    int ch, val;
+    MinHeap h;
+    initHeap(h);
+
+    int choice, val;
     do {
-        cout << "\n1.Insert 2.Delete Root 3.Display 4.Find Max 5.Find Min 0.Exit: ";
-        cin >> ch;
-        if (ch == 1) {
-            cout << "Enter value: ";
-            cin >> val;
-            insertVal(val);
-        } else if (ch == 2) {
-            deleteRoot();
-        } else if (ch == 3) {
-            display();
-        } else if (ch == 4) {
-            findMax();
-        } else if (ch == 5 && n > 0) {
-            cout << "Min = " << h[0] << "\n";
+        cout << "\n--- Min Heap Menu ---\n";
+        cout << "1. Insert Element\n";
+        cout << "2. Delete Root Element\n";
+        cout << "3. Display Heap Elements\n";
+        cout << "4. Find Maximum (and Minimum) Element\n";
+        cout << "5. Exit\n";
+        cout << "Enter choice: ";
+        if (!(cin >> choice)) {
+            break;
         }
-    } while (ch != 0);
+
+        switch (choice) {
+            case 1:
+                cout << "Enter value to insert: ";
+                cin >> val;
+                insertElement(h, val);
+                break;
+            case 2:
+                deleteRoot(h);
+                break;
+            case 3:
+                displayHeap(h);
+                break;
+            case 4:
+                findMaxAndMin(h);
+                break;
+            case 5:
+                cout << "Exiting...\n";
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    } while (choice != 5);
+
     return 0;
 }

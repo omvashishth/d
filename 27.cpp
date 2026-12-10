@@ -11,78 +11,80 @@ struct Edge {
 };
 
 Node* adj[20];
-int parent[20];
 
 void addEdge(int u, int v, int w) {
-    Node* n1 = new Node;
-    n1->v = v;
-    n1->w = w;
-    n1->next = adj[u];
-    adj[u] = n1;
-
-    Node* n2 = new Node;
-    n2->v = u;
-    n2->w = w;
-    n2->next = adj[v];
-    adj[v] = n2;
+    Node* a = new Node; a->v = v; a->w = w; a->next = adj[u]; adj[u] = a;
+    Node* b = new Node; b->v = u; b->w = w; b->next = adj[v]; adj[v] = b;
 }
 
-int findRoot(int x) {
-    while (parent[x] != x) {
-        x = parent[x];
+void display(int n) {
+    cout << "\nAdjacency List:\n";
+    for (int i = 0; i < n; i++) {
+        cout << i << " -> ";
+        for (Node* t = adj[i]; t != NULL; t = t->next)
+            cout << "(" << t->v << "," << t->w << ") ";
+        cout << endl;
     }
+}
+
+int findParent(int p[], int x) {
+    while (p[x] != x) x = p[x];
     return x;
 }
 
-int main() {
-    int V, E, u, v, w;
-    cout << "Enter vertices and edges: ";
-    cin >> V >> E;
-    for (int i = 0; i < V; i++) {
-        adj[i] = NULL;
-        parent[i] = i;
-    }
-
-    cout << "Enter edges (u v weight):\n";
-    for (int i = 0; i < E; i++) {
-        cin >> u >> v >> w;
-        addEdge(u, v, w);
-    }
-
-    Edge edges[100];
+void kruskal(int n) {
+    Edge edges[400];
     int m = 0;
-    for (int i = 0; i < V; i++) {
-        for (Node* p = adj[i]; p != NULL; p = p->next) {
-            if (i < p->v) {
-                edges[m].u = i;
-                edges[m].v = p->v;
-                edges[m].w = p->w;
+    for (int u = 0; u < n; u++) {
+        for (Node* t = adj[u]; t != NULL; t = t->next) {
+            if (u < t->v) {
+                edges[m].u = u;
+                edges[m].v = t->v;
+                edges[m].w = t->w;
                 m++;
             }
         }
     }
 
     for (int i = 0; i < m - 1; i++) {
-        for (int j = i + 1; j < m; j++) {
-            if (edges[j].w < edges[i].w) {
-                Edge temp = edges[i];
-                edges[i] = edges[j];
-                edges[j] = temp;
+        for (int j = 0; j < m - i - 1; j++) {
+            if (edges[j].w > edges[j + 1].w) {
+                Edge tmp = edges[j]; edges[j] = edges[j + 1]; edges[j + 1] = tmp;
             }
         }
     }
 
-    int total = 0;
-    cout << "Kruskal's MST:\n";
-    for (int i = 0; i < m; i++) {
-        int a = findRoot(edges[i].u);
-        int b = findRoot(edges[i].v);
-        if (a != b) {
-            parent[b] = a;
-            cout << edges[i].u << " - " << edges[i].v << " : " << edges[i].w << "\n";
-            total += edges[i].w;
+    int parent[20];
+    for (int i = 0; i < n; i++) parent[i] = i;
+
+    int cost = 0, count = 0;
+    cout << "\nKruskal's MST Edges:\n";
+    for (int i = 0; i < m && count < n - 1; i++) {
+        int pu = findParent(parent, edges[i].u);
+        int pv = findParent(parent, edges[i].v);
+        if (pu != pv) {
+            cout << edges[i].u << " - " << edges[i].v << " (w=" << edges[i].w << ")\n";
+            cost += edges[i].w;
+            parent[pv] = pu;
+            count++;
         }
     }
-    cout << "Total Cost = " << total << "\n";
+    cout << "Total Cost = " << cost << endl;
+}
+
+int main() {
+    int n, e, u, v, w;
+    cout << "Enter vertices and edges: ";
+    cin >> n >> e;
+    for (int i = 0; i < n; i++) adj[i] = NULL;
+
+    cout << "Enter edges (u v weight):\n";
+    for (int i = 0; i < e; i++) {
+        cin >> u >> v >> w;
+        addEdge(u, v, w);
+    }
+
+    display(n);
+    kruskal(n);
     return 0;
 }

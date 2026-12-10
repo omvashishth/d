@@ -1,67 +1,103 @@
 #include <iostream>
 using namespace std;
 
-void showTriplet(const int sp[50][3]) {
-    int n = sp[0][2];
-    cout << "Row\tCol\tVal\n";
-    for (int i = 0; i <= n; i++) {
-        cout << sp[i][0] << "\t" << sp[i][1] << "\t" << sp[i][2] << "\n";
+struct Element {
+    int row;
+    int col;
+    int val;
+};
+
+void displayTriplet(Element sp[]) {
+    int terms = sp[0].val;
+    cout << "\nRow\tCol\tValue\n";
+    for (int i = 0; i <= terms; i++) {
+        cout << sp[i].row << "\t" << sp[i].col << "\t" << sp[i].val << endl;
     }
 }
 
-void fastTranspose(const int a[50][3], int b[50][3]) {
-    int cols = a[0][1];
-    int n = a[0][2];
-    int total[20] = {0};
-    int index[20] = {0};
+void fastTranspose(Element sp[], Element trans[]) {
+    int rows = sp[0].row;
+    int cols = sp[0].col;
+    int terms = sp[0].val;
 
-    b[0][0] = cols;
-    b[0][1] = a[0][0];
-    b[0][2] = n;
+    trans[0].row = cols;
+    trans[0].col = rows;
+    trans[0].val = terms;
 
-    if (n == 0) return;
-
-    for (int i = 1; i <= n; i++) {
-        int col = a[i][1];
-        total[col]++;
+    if (terms == 0) {
+        return;
     }
 
-    index[0] = 1;
+    int rowTerms[20];
+    int startingPos[20];
+
+    for (int i = 0; i < cols; i++) {
+        rowTerms[i] = 0;
+    }
+    for (int i = 1; i <= terms; i++) {
+        rowTerms[sp[i].col]++;
+    }
+
+    startingPos[0] = 1;
     for (int i = 1; i < cols; i++) {
-        index[i] = index[i - 1] + total[i - 1];
+        startingPos[i] = startingPos[i - 1] + rowTerms[i - 1];
     }
 
-    for (int i = 1; i <= n; i++) {
-        int col = a[i][1];
-        int pos = index[col];
-        index[col]++;
-
-        b[pos][0] = a[i][1];
-        b[pos][1] = a[i][0];
-        b[pos][2] = a[i][2];
+    for (int i = 1; i <= terms; i++) {
+        int pos = startingPos[sp[i].col];
+        startingPos[sp[i].col]++;
+        trans[pos].row = sp[i].col;
+        trans[pos].col = sp[i].row;
+        trans[pos].val = sp[i].val;
     }
 }
 
 int main() {
-    int r, c, n, a[50][3], b[50][3];
-    cout << "Enter rows, cols and non-zero terms: ";
-    cin >> r >> c >> n;
+    int rows, cols;
+    int mat[20][20];
+    Element sp[100], trans[100];
 
-    a[0][0] = r;
-    a[0][1] = c;
-    a[0][2] = n;
+    cout << "Enter number of rows and columns (max 20): ";
+    cin >> rows >> cols;
 
-    cout << "Enter (row col val):\n";
-    for (int i = 1; i <= n; i++) {
-        cin >> a[i][0] >> a[i][1] >> a[i][2];
+    if (rows <= 0 || rows > 20 || cols <= 0 || cols > 20) {
+        cout << "Invalid matrix size!\n";
+        return 0;
     }
 
-    cout << "\nOriginal Triplet:\n";
-    showTriplet(a);
+    int nonZero = 0;
+    cout << "Enter matrix elements:\n";
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            cin >> mat[i][j];
+            if (mat[i][j] != 0) {
+                nonZero++;
+            }
+        }
+    }
 
-    fastTranspose(a, b);
-    cout << "\nFast Transpose:\n";
-    showTriplet(b);
+    sp[0].row = rows;
+    sp[0].col = cols;
+    sp[0].val = nonZero;
+
+    int k = 1;
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (mat[i][j] != 0) {
+                sp[k].row = i;
+                sp[k].col = j;
+                sp[k].val = mat[i][j];
+                k++;
+            }
+        }
+    }
+
+    cout << "\nOriginal Sparse Matrix (Triplet Form):";
+    displayTriplet(sp);
+
+    fastTranspose(sp, trans);
+    cout << "\nFast Transpose (Triplet Form):";
+    displayTriplet(trans);
 
     return 0;
 }

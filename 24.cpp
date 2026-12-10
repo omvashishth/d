@@ -1,67 +1,97 @@
 #include <iostream>
 using namespace std;
 
-int cmp = 0, swaps = 0;
+struct HeapData {
+    int arr[100];
+    int n;
+    int comp;
+    int swaps;
+};
 
-void printArr(const int a[], int n) {
+void swapInt(int &a, int &b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+void displayArray(int arr[], int n) {
     for (int i = 0; i < n; i++) {
-        cout << a[i] << " ";
+        cout << arr[i] << " ";
     }
-    cout << "\n";
+    cout << endl;
 }
 
-void heapify(int a[], int n, int i) {
-    int big = i;
-    int l = 2 * i + 1;
-    int r = 2 * i + 2;
+void heapify(HeapData &h, int size, int i) {
+    int largest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
 
-    if (l < n) {
-        cmp++;
-        if (a[l] > a[big]) big = l;
+    if (left < size) {
+        h.comp++;
+        if (h.arr[left] > h.arr[largest]) {
+            largest = left;
+        }
     }
-    if (r < n) {
-        cmp++;
-        if (a[r] > a[big]) big = r;
+    if (right < size) {
+        h.comp++;
+        if (h.arr[right] > h.arr[largest]) {
+            largest = right;
+        }
     }
-    if (big != i) {
-        int temp = a[i];
-        a[i] = a[big];
-        a[big] = temp;
-        swaps++;
-        heapify(a, n, big);
+
+    if (largest != i) {
+        swapInt(h.arr[i], h.arr[largest]);
+        h.swaps++;
+        heapify(h, size, largest);
     }
 }
 
-void heapSort(int a[], int n) {
-    for (int i = n / 2 - 1; i >= 0; i--) {
-        heapify(a, n, i);
+void buildMaxHeap(HeapData &h) {
+    for (int i = h.n / 2 - 1; i >= 0; i--) {
+        heapify(h, h.n, i);
     }
-    cout << "Max Heap: ";
-    printArr(a, n);
+}
 
-    for (int i = n - 1; i > 0; i--) {
-        int temp = a[0];
-        a[0] = a[i];
-        a[i] = temp;
-        swaps++;
-        heapify(a, i, 0);
-        cout << "Pass: ";
-        printArr(a, n);
+void heapSort(HeapData &h) {
+    buildMaxHeap(h);
+    cout << "\nAfter Building Max Heap: ";
+    displayArray(h.arr, h.n);
+
+    cout << "\nIntermediate Heap after each pass:\n";
+    int pass = 1;
+    for (int i = h.n - 1; i > 0; i--) {
+        swapInt(h.arr[0], h.arr[i]);
+        h.swaps++;
+        heapify(h, i, 0);
+        cout << "Pass " << pass << ": ";
+        displayArray(h.arr, h.n);
+        pass++;
     }
 }
 
 int main() {
-    int n, a[50];
-    cout << "Enter n: ";
-    cin >> n;
-    cout << "Enter elements:\n";
-    for (int i = 0; i < n; i++) {
-        cin >> a[i];
+    HeapData h;
+    h.comp = 0;
+    h.swaps = 0;
+
+    cout << "Enter number of integers (max 100): ";
+    cin >> h.n;
+    if (h.n <= 0 || h.n > 100) {
+        cout << "Invalid size!\n";
+        return 0;
     }
 
-    heapSort(a, n);
-    cout << "Sorted: ";
-    printArr(a, n);
-    cout << "Comparisons = " << cmp << ", Swaps = " << swaps << "\n";
+    cout << "Enter " << h.n << " integers:\n";
+    for (int i = 0; i < h.n; i++) {
+        cin >> h.arr[i];
+    }
+
+    heapSort(h);
+
+    cout << "\nSorted List (Ascending): ";
+    displayArray(h.arr, h.n);
+    cout << "Total Comparisons: " << h.comp << endl;
+    cout << "Total Swaps: " << h.swaps << endl;
+
     return 0;
 }

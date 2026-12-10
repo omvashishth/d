@@ -3,53 +3,65 @@ using namespace std;
 
 struct Node {
     int data;
-    Node *left, *right;
+    Node* left;
+    Node* right;
 };
 
-Node* newNode(int val) {
-    Node* n = new Node;
-    n->data = val;
-    n->left = NULL;
-    n->right = NULL;
-    return n;
+Node* createNode(int val) {
+    Node* node = new Node;
+    node->data = val;
+    node->left = NULL;
+    node->right = NULL;
+    return node;
 }
 
-Node* insert(Node* root, int val) {
-    if (root == NULL) return newNode(val);
-    if (val < root->data) root->left = insert(root->left, val);
-    else if (val > root->data) root->right = insert(root->right, val);
-    return root;
-}
-
-Node* findMin(Node* root) {
-    while (root->left != NULL) {
-        root = root->left;
+Node* insertBST(Node* root, int val) {
+    if (root == NULL) {
+        return createNode(val);
+    }
+    if (val < root->data) {
+        root->left = insertBST(root->left, val);
+    } else if (val > root->data) {
+        root->right = insertBST(root->right, val);
     }
     return root;
 }
 
-Node* deleteNode(Node* root, int key) {
-    if (root == NULL) return NULL;
+Node* findMinNode(Node* root) {
+    Node* curr = root;
+    while (curr != NULL && curr->left != NULL) {
+        curr = curr->left;
+    }
+    return curr;
+}
+
+Node* deleteBST(Node* root, int key, int &found) {
+    if (root == NULL) {
+        return NULL;
+    }
+
     if (key < root->data) {
-        root->left = deleteNode(root->left, key);
+        root->left = deleteBST(root->left, key, found);
     } else if (key > root->data) {
-        root->right = deleteNode(root->right, key);
+        root->right = deleteBST(root->right, key, found);
     } else {
+        found = 1;
         if (root->left == NULL && root->right == NULL) {
             delete root;
             return NULL;
         } else if (root->left == NULL) {
-            Node* t = root->right;
+            Node* temp = root->right;
             delete root;
-            return t;
+            return temp;
         } else if (root->right == NULL) {
-            Node* t = root->left;
+            Node* temp = root->left;
             delete root;
-            return t;
+            return temp;
         } else {
-            Node* succ = findMin(root->right);
+            Node* succ = findMinNode(root->right);
             root->data = succ->data;
-            root->right = deleteNode(root->right, succ->data);
+            int dummy = 0;
+            root->right = deleteBST(root->right, succ->data, dummy);
         }
     }
     return root;
@@ -62,26 +74,70 @@ void inorder(Node* root) {
     inorder(root->right);
 }
 
+void freeTree(Node* root) {
+    if (root == NULL) return;
+    freeTree(root->left);
+    freeTree(root->right);
+    delete root;
+}
+
 int main() {
     Node* root = NULL;
-    int n, val, key;
-    cout << "Enter number of nodes: ";
-    cin >> n;
-    for (int i = 0; i < n; i++) {
-        cin >> val;
-        root = insert(root, val);
-    }
+    int choice, n, val;
 
-    cout << "Inorder: ";
-    inorder(root);
-    cout << "\n";
+    do {
+        cout << "\n--- BST Delete Operations ---\n";
+        cout << "1. Create / Insert Nodes into BST\n";
+        cout << "2. Display Inorder\n";
+        cout << "3. Delete Node from BST\n";
+        cout << "4. Exit\n";
+        cout << "Enter choice: ";
+        if (!(cin >> choice)) {
+            break;
+        }
 
-    cout << "Enter value to delete: ";
-    cin >> key;
-    root = deleteNode(root, key);
+        switch (choice) {
+            case 1:
+                cout << "How many nodes to insert? ";
+                cin >> n;
+                cout << "Enter values:\n";
+                for (int i = 0; i < n; i++) {
+                    cin >> val;
+                    root = insertBST(root, val);
+                }
+                break;
+            case 2:
+                if (root == NULL) {
+                    cout << "BST is empty!\n";
+                } else {
+                    cout << "Inorder Traversal: ";
+                    inorder(root);
+                    cout << endl;
+                }
+                break;
+            case 3:
+                if (root == NULL) {
+                    cout << "BST is empty!\n";
+                } else {
+                    cout << "Enter value to delete: ";
+                    cin >> val;
+                    int found = 0;
+                    root = deleteBST(root, val, found);
+                    if (found) {
+                        cout << val << " deleted successfully.\n";
+                    } else {
+                        cout << val << " not found in BST!\n";
+                    }
+                }
+                break;
+            case 4:
+                cout << "Exiting...\n";
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    } while (choice != 4);
 
-    cout << "After delete: ";
-    inorder(root);
-    cout << "\n";
+    freeTree(root);
     return 0;
 }

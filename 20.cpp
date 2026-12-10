@@ -3,110 +3,238 @@ using namespace std;
 
 struct Node {
     int data;
-    Node *left, *right;
+    Node* left;
+    Node* right;
 };
 
-Node* create() {
-    int x;
-    cin >> x;
-    if (x == -1) return NULL;
+struct Stack {
+    Node* arr[100];
+    int top;
+};
 
-    Node* n = new Node;
-    n->data = x;
-    cout << "Left of " << x << " (-1 for NULL): ";
-    n->left = create();
-    cout << "Right of " << x << " (-1 for NULL): ";
-    n->right = create();
-    return n;
+void initStack(Stack &s) {
+    s.top = -1;
 }
 
-void inorder(Node* root) {
-    Node* st[100];
-    int top = -1;
+int isEmpty(Stack &s) {
+    return s.top == -1;
+}
+
+void push(Stack &s, Node* node) {
+    if (s.top < 99) {
+        s.top++;
+        s.arr[s.top] = node;
+    }
+}
+
+Node* pop(Stack &s) {
+    if (isEmpty(s)) {
+        return NULL;
+    }
+    Node* node = s.arr[s.top];
+    s.top--;
+    return node;
+}
+
+Node* createNode(int val) {
+    Node* node = new Node;
+    node->data = val;
+    node->left = NULL;
+    node->right = NULL;
+    return node;
+}
+
+void insertBT(Node* &root, int val) {
+    Node* newNode = createNode(val);
+    if (root == NULL) {
+        root = newNode;
+        cout << val << " inserted as root.\n";
+        return;
+    }
+
     Node* curr = root;
-    while (curr != NULL || top != -1) {
+    char dir;
+    while (true) {
+        cout << "Insert " << val << " to Left (l) or Right (r) of " << curr->data << "? ";
+        cin >> dir;
+        if (dir == 'l' || dir == 'L') {
+            if (curr->left == NULL) {
+                curr->left = newNode;
+                cout << val << " inserted to left of " << curr->data << ".\n";
+                break;
+            }
+            curr = curr->left;
+        } else if (dir == 'r' || dir == 'R') {
+            if (curr->right == NULL) {
+                curr->right = newNode;
+                cout << val << " inserted to right of " << curr->data << ".\n";
+                break;
+            }
+            curr = curr->right;
+        } else {
+            cout << "Invalid choice! Enter 'l' or 'r'.\n";
+        }
+    }
+}
+
+void nonRecursiveInorder(Node* root) {
+    if (root == NULL) {
+        cout << "Tree is empty!\n";
+        return;
+    }
+    Stack s;
+    initStack(s);
+    Node* curr = root;
+
+    cout << "Non-recursive Inorder: ";
+    while (curr != NULL || !isEmpty(s)) {
         while (curr != NULL) {
-            top++;
-            st[top] = curr;
+            push(s, curr);
             curr = curr->left;
         }
-        curr = st[top];
-        top--;
+        curr = pop(s);
         cout << curr->data << " ";
         curr = curr->right;
     }
-    cout << "\n";
+    cout << endl;
 }
 
-void preorder(Node* root) {
-    if (root == NULL) return;
-    Node* st[100];
-    int top = -1;
-    top++;
-    st[top] = root;
+void nonRecursivePreorder(Node* root) {
+    if (root == NULL) {
+        cout << "Tree is empty!\n";
+        return;
+    }
+    Stack s;
+    initStack(s);
+    push(s, root);
 
-    while (top != -1) {
-        Node* c = st[top];
-        top--;
-        cout << c->data << " ";
-        if (c->right != NULL) {
-            top++;
-            st[top] = c->right;
+    cout << "Non-recursive Preorder: ";
+    while (!isEmpty(s)) {
+        Node* curr = pop(s);
+        cout << curr->data << " ";
+        if (curr->right != NULL) {
+            push(s, curr->right);
         }
-        if (c->left != NULL) {
-            top++;
-            st[top] = c->left;
+        if (curr->left != NULL) {
+            push(s, curr->left);
         }
     }
-    cout << "\n";
+    cout << endl;
 }
 
-int countLeaves(Node* root) {
-    if (root == NULL) return 0;
-    Node* q[100];
-    int f = 0, r = 0, cnt = 0;
-    q[r] = root;
-    r++;
-
-    while (f < r) {
-        Node* c = q[f];
-        f++;
-        if (c->left == NULL && c->right == NULL) cnt++;
-        if (c->left != NULL) { q[r] = c->left; r++; }
-        if (c->right != NULL) { q[r] = c->right; r++; }
+void nonRecursiveLeafCount(Node* root) {
+    if (root == NULL) {
+        cout << "Number of Leaf Nodes = 0\n";
+        return;
     }
-    return cnt;
+    Stack s;
+    initStack(s);
+    push(s, root);
+
+    int leaves = 0;
+    cout << "Leaf nodes: ";
+    while (!isEmpty(s)) {
+        Node* curr = pop(s);
+        if (curr->left == NULL && curr->right == NULL) {
+            cout << curr->data << " ";
+            leaves++;
+        }
+        if (curr->right != NULL) {
+            push(s, curr->right);
+        }
+        if (curr->left != NULL) {
+            push(s, curr->left);
+        }
+    }
+    cout << "\nTotal Number of Leaf Nodes = " << leaves << endl;
 }
 
-void mirror(Node* root) {
-    if (root == NULL) return;
-    Node* q[100];
-    int f = 0, r = 0;
-    q[r] = root;
-    r++;
+void nonRecursiveMirror(Node* root) {
+    if (root == NULL) {
+        cout << "Tree is empty!\n";
+        return;
+    }
+    Stack s;
+    initStack(s);
+    push(s, root);
 
-    while (f < r) {
-        Node* c = q[f];
-        f++;
-        Node* t = c->left;
-        c->left = c->right;
-        c->right = t;
-        if (c->left != NULL) { q[r] = c->left; r++; }
-        if (c->right != NULL) { q[r] = c->right; r++; }
+    while (!isEmpty(s)) {
+        Node* curr = pop(s);
+        Node* temp = curr->left;
+        curr->left = curr->right;
+        curr->right = temp;
+
+        if (curr->left != NULL) {
+            push(s, curr->left);
+        }
+        if (curr->right != NULL) {
+            push(s, curr->right);
+        }
+    }
+    cout << "Mirror image created non-recursively.\n";
+    nonRecursiveInorder(root);
+}
+
+void freeTree(Node* root) {
+    if (root == NULL) return;
+    Stack s;
+    initStack(s);
+    push(s, root);
+    while (!isEmpty(s)) {
+        Node* curr = pop(s);
+        if (curr->left != NULL) push(s, curr->left);
+        if (curr->right != NULL) push(s, curr->right);
+        delete curr;
     }
 }
 
 int main() {
-    cout << "Enter root (-1 for NULL): ";
-    Node* root = create();
+    Node* root = NULL;
+    int choice, n, val;
 
-    cout << "Inorder: ";
-    inorder(root);
-    cout << "Preorder: ";
-    preorder(root);
-    cout << "Leaf Nodes: " << countLeaves(root) << "\n";
-    mirror(root);
-    cout << "Mirror Inorder: ";
-    inorder(root);
+    do {
+        cout << "\n--- Binary Tree (Non-recursive Operations) ---\n";
+        cout << "1. Create / Insert Nodes\n";
+        cout << "2. Non-recursive Inorder Traversal\n";
+        cout << "3. Non-recursive Preorder Traversal\n";
+        cout << "4. Display Number of Leaf Nodes\n";
+        cout << "5. Mirror Image (Non-recursive)\n";
+        cout << "6. Exit\n";
+        cout << "Enter choice: ";
+        if (!(cin >> choice)) {
+            break;
+        }
+
+        switch (choice) {
+            case 1:
+                cout << "How many nodes to insert? ";
+                cin >> n;
+                for (int i = 0; i < n; i++) {
+                    cout << "Enter value for node " << (i + 1) << ": ";
+                    cin >> val;
+                    insertBT(root, val);
+                }
+                break;
+            case 2:
+                nonRecursiveInorder(root);
+                break;
+            case 3:
+                nonRecursivePreorder(root);
+                break;
+            case 4:
+                nonRecursiveLeafCount(root);
+                break;
+            case 5:
+                nonRecursiveMirror(root);
+                break;
+            case 6:
+                cout << "Exiting...\n";
+                break;
+            default:
+                cout << "Invalid choice!\n";
+        }
+    } while (choice != 6);
+
+    freeTree(root);
     return 0;
 }
