@@ -123,3 +123,5 @@ int main() {
     freeTree(root);
     return 0;
 }
+
+// A5 Q2 (Unit IV - Trees): Perform BST operations: Count total nodes, Compute height, and Mirror Image.

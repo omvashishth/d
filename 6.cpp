@@ -95,3 +95,5 @@ int main() {
     } while (ch != 4);
     return 0;
 }
+
+// A2 Q1 (Unit II - Linked List): Galaxy Multiplex ticket reservation (8 rows x 8 seats, doubly circular linked list per row, array of head pointers): display, book, cancel.

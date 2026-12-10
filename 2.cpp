@@ -96,3 +96,5 @@ int main() {
 
     return 0;
 }
+
+// A1 Q2 (Unit I - Arrays): Identify and store a sparse matrix using compact (triplet) representation; perform display and simple transpose.

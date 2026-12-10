@@ -141,3 +141,5 @@ int main() {
     freeTree(root);
     return 0;
 }
+
+// A5 Q5 (Unit IV - Trees): Create a Binary Search Tree (BST) and perform delete operations.

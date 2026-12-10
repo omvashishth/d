@@ -88,3 +88,5 @@ int main() {
     kruskal(n);
     return 0;
 }
+
+// A9 Q3 (Unit VI - Graphs): Implement Kruskal's algorithm for MST of user-defined graph using Adjacency List.

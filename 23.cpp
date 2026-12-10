@@ -137,3 +137,5 @@ int main() {
 
     return 0;
 }
+
+// A7 Q2 (Unit V - Heap): Menu-driven Min Heap using array: insert, delete root, display, find maximum (and minimum).

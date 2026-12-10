@@ -90,3 +90,5 @@ int main() {
     cout << "Sum = "; display(addPoly(p1, p2));
     return 0;
 }
+
+// A2 Q4 (Unit II - Linked List): Addition of two polynomials using singly linked list.

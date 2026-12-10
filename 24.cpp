@@ -95,3 +95,5 @@ int main() {
 
     return 0;
 }
+
+// A7 Q3 (Unit V - Heap): Heap Sort on integers: build Max Heap, perform Heap Sort, display intermediate passes, count comparisons and swaps.

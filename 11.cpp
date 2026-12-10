@@ -127,3 +127,5 @@ int main() {
     } while (ch != 4);
     return 0;
 }
+
+// A2 Q6 (Unit II - Hashing): Simulate faculty database as a hash table; search by ID using divide hash function and linear probing with chaining without replacement.

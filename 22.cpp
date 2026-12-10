@@ -130,3 +130,5 @@ int main() {
 
     return 0;
 }
+
+// A7 Q1 (Unit V - Heap): Menu-driven Max Heap using array: insert, delete root, display, find maximum.

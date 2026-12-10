@@ -85,3 +85,5 @@ int main() {
     freeTree(root);
     return 0;
 }
+
+// A5 Q3 (Unit IV - Trees): Create a Binary Search Tree (BST) and find Minimum and Maximum.

@@ -132,3 +132,5 @@ int main() {
     cout << "\nPostfix Expression: " << postfix << endl;
     return 0;
 }
+
+// A3 Q2 (Unit III - Stack & Queue): Convert infix expression (e.g. a-b*c-d/e+f) into postfix form using stack step by step.

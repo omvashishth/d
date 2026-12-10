@@ -61,3 +61,5 @@ int main() {
     } while (ch != 5);
     return 0;
 }
+
+// A3 Q1 (Unit III - Stack & Queue): Stock price tracker using stack implemented with linked list: record(price), remove(), latest(), isEmpty().

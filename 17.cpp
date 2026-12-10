@@ -155,3 +155,5 @@ int main() {
     freeTree(root);
     return 0;
 }
+
+// A5 Q1 (Unit IV - Trees): Perform Binary Search Tree (BST) operations: Create, Insert, and Levelwise display.

@@ -74,3 +74,5 @@ int main() {
     prim(n);
     return 0;
 }
+
+// A9 Q2 (Unit VI - Graphs): Implement Prim's algorithm for MST of user-defined graph using Adjacency List.

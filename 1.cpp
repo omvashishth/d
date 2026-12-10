@@ -120,3 +120,5 @@ int main() {
 
     return 0;
 }
+
+// A1 Q1 (Unit I - Arrays): Implement basic string operations (length, copy, reverse, concatenation) using 1D char arrays without built-in string functions.

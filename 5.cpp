@@ -94,3 +94,5 @@ int main() {
 
     return 0;
 }
+
+// A1 Q5 (Unit I - Arrays): Arrange employees by average of height and weight using Merge Sort; analyze time complexity and justify.

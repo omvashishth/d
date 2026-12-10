@@ -101,3 +101,5 @@ int main() {
 
     return 0;
 }
+
+// A1 Q3 (Unit I - Arrays): Compute the fast transpose of a sparse matrix using its compact (triplet) representation.

@@ -158,3 +158,5 @@ int main() {
     } while (ch != 7);
     return 0;
 }
+
+// A2 Q2 (Unit II - Linked List): Single-day appointment scheduler using linked list (start/end time, min/max duration): available slots, book, cancel, sort by data, sort by pointer manipulation.

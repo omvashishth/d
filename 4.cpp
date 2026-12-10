@@ -123,3 +123,5 @@ int main() {
 
     return 0;
 }
+
+// A1 Q4 (Unit I - Arrays): Sort n student marks using Quick Sort (pass-by-pass, no built-ins) and find Min/Max recursively using Divide and Conquer.

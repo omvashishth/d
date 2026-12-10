@@ -52,3 +52,5 @@ int main() {
     cout << "Passengers left in queue: " << total << endl;
     return 0;
 }
+
+// A3 Q5 (Unit III - Stack & Queue): Ticket agent passenger queue: insert at rear, display front, remove front, display remaining count before exit.

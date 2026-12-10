@@ -92,3 +92,5 @@ int main() {
     cout << "Evaluated Result = " << pop(s) << endl;
     return 0;
 }
+
+// A3 Q3 (Unit III - Stack & Queue): Evaluate a postfix (RPN) expression with single-digit operands and binary operators (+, -, *, /) using stack.

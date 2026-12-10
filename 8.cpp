@@ -86,3 +86,5 @@ int main() {
 
     return 0;
 }
+
+// A2 Q3 (Unit II - Linked List): Two student sports sets (Cricket, Football) using linked lists: both, either but not both, count liking neither.
