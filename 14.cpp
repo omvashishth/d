@@ -1,14 +1,13 @@
 #include <iostream>
-#include <string>
 using namespace std;
 
 int main() {
-    string expr;
+    char expr[100];
     int st[50], top = -1;
     cout << "Enter postfix expression: ";
     cin >> expr;
 
-    for (int i = 0; i < (int)expr.length(); i++) {
+    for (int i = 0; expr[i] != '\0'; i++) {
         char ch = expr[i];
         if (ch >= '0' && ch <= '9') {
             st[++top] = ch - '0';

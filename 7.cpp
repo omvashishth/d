@@ -6,7 +6,7 @@ struct Appt {
     Appt* next;
 };
 
-class Schedule {
+struct Schedule {
     Appt* head;
     int dayStart, dayEnd, minDur, maxDur;
 
@@ -21,9 +21,12 @@ class Schedule {
         return false;
     }
 
-public:
-    Schedule(int sh, int eh, int mn, int mx)
-        : head(NULL), dayStart(sh * 60), dayEnd(eh * 60), minDur(mn), maxDur(mx) {
+    void init(int sh, int eh, int mn, int mx) {
+        head = NULL;
+        dayStart = sh * 60;
+        dayEnd = eh * 60;
+        minDur = mn;
+        maxDur = mx;
         int s[] = {14 * 60, 10 * 60, 15 * 60};
         int d[] = {60, 30, 45};
         for (int i = 0; i < 3; i++) {
@@ -31,14 +34,6 @@ public:
             if (st >= dayStart && en <= dayEnd && d[i] >= minDur && d[i] <= maxDur && !overlaps(st, en)) {
                 head = new Appt{st, en, head};
             }
-        }
-    }
-
-    ~Schedule() {
-        while (head) {
-            Appt* t = head;
-            head = head->next;
-            delete t;
         }
     }
 
@@ -147,13 +142,22 @@ public:
         }
         cout << "Appointment not found.\n";
     }
+
+    void freeAll() {
+        while (head) {
+            Appt* t = head;
+            head = head->next;
+            delete t;
+        }
+    }
 };
 
 int main() {
     int sh, eh, mn, mx, ch;
     cout << "Enter start hour, end hour, min duration, max duration: ";
     cin >> sh >> eh >> mn >> mx;
-    Schedule sc(sh, eh, mn, mx);
+    Schedule sc;
+    sc.init(sh, eh, mn, mx);
     do {
         cout << "\n1.Available 2.Book 3.Cancel 4.Sort(Values) 5.Sort(Pointers) 6.Booked 0.Exit: ";
         cin >> ch;
@@ -164,5 +168,6 @@ int main() {
         else if (ch == 5) { sc.sortPointers(); sc.displayBooked(); }
         else if (ch == 6) sc.displayBooked();
     } while (ch != 0);
+    sc.freeAll();
     return 0;
 }

@@ -1,25 +1,33 @@
 #include <iostream>
-#include <string>
 using namespace std;
 
 struct Faculty {
     int id;
-    string name;
+    char name[50];
 };
 
 Faculty ht[10];
 
-void init() {
-    for (int i = 0; i < 10; i++) ht[i].id = -1;
+void copyStr(char d[], const char s[]) {
+    int i = 0;
+    while (s[i] != '\0') { d[i] = s[i]; i++; }
+    d[i] = '\0';
 }
 
-void insert(int id, string name) {
+void init() {
+    for (int i = 0; i < 10; i++) {
+        ht[i].id = -1;
+        ht[i].name[0] = '\0';
+    }
+}
+
+void insert(int id, const char name[]) {
     int idx = id % 10;
     for (int i = 0; i < 10; i++) {
         int pos = (idx + i) % 10;
         if (ht[pos].id == -1) {
             ht[pos].id = id;
-            ht[pos].name = name;
+            copyStr(ht[pos].name, name);
             cout << "Inserted at index " << pos << "\n";
             return;
         }
@@ -49,7 +57,7 @@ void display() {
 int main() {
     init();
     int ch, id;
-    string name;
+    char name[50];
     do {
         cout << "\n1.Insert 2.Search 3.Display 0.Exit: ";
         cin >> ch;

@@ -1,5 +1,4 @@
 #include <iostream>
-#include <string>
 using namespace std;
 
 char st[50];
@@ -18,32 +17,35 @@ void printStack() {
 }
 
 int main() {
-    string in, post = "";
+    char in[100], post[100];
+    int k = 0;
     cout << "Enter infix: ";
     cin >> in;
 
     cout << "Char\tStack\tPostfix\n";
-    for (int i = 0; i < (int)in.length(); i++) {
+    for (int i = 0; in[i] != '\0'; i++) {
         char ch = in[i];
         if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) {
-            post += ch;
+            post[k++] = ch;
         } else if (ch == '(') {
             st[++top] = ch;
         } else if (ch == ')') {
-            while (top != -1 && st[top] != '(') post += st[top--];
+            while (top != -1 && st[top] != '(') post[k++] = st[top--];
             if (top != -1) top--;
         } else {
             while (top != -1 && st[top] != '(' &&
                    (prec(st[top]) > prec(ch) || (prec(st[top]) == prec(ch) && ch != '^'))) {
-                post += st[top--];
+                post[k++] = st[top--];
             }
             st[++top] = ch;
         }
+        post[k] = '\0';
         cout << ch << "\t"; printStack(); cout << "\t" << post << "\n";
     }
 
     while (top != -1) {
-        post += st[top--];
+        post[k++] = st[top--];
+        post[k] = '\0';
         cout << "end\t"; printStack(); cout << "\t" << post << "\n";
     }
 

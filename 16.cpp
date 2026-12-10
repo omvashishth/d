@@ -1,17 +1,24 @@
 #include <iostream>
-#include <string>
 using namespace std;
 
 struct Node {
-    string name;
+    char name[50];
     Node* next;
 };
 
 Node *front = NULL, *rear = NULL;
 int cnt = 0;
 
-void enqueue(string name) {
-    Node* n = new Node{name, NULL};
+void copyStr(char d[], const char s[]) {
+    int i = 0;
+    while (s[i] != '\0') { d[i] = s[i]; i++; }
+    d[i] = '\0';
+}
+
+void enqueue(const char name[]) {
+    Node* n = new Node;
+    copyStr(n->name, name);
+    n->next = NULL;
     if (!rear) front = rear = n;
     else { rear->next = n; rear = n; }
     cnt++;
@@ -37,7 +44,7 @@ void dequeue() {
 
 int main() {
     int ch;
-    string name;
+    char name[50];
     do {
         cout << "\n1.Insert Rear 2.Display Front 3.Remove Front 0.Exit: ";
         cin >> ch;

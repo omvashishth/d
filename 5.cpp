@@ -1,9 +1,8 @@
 #include <iostream>
-#include <string>
 using namespace std;
 
 struct Emp {
-    string name;
+    char name[50];
     float h, w, avg;
 };
 
