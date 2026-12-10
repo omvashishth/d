@@ -8,20 +8,21 @@ Run inside **VS Code's terminal** (`Ctrl+\``) on any PC, replacing `<N>` with th
 
 **Pull C++ solution (`<N>.cpp`):**
 ```powershell
-curl.exe -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/<N>.cpp"; code <N>.cpp
+curl.exe -LO github.com/omvashishth/d/raw/HEAD/<N>.cpp
 ```
 
 **Pull Algorithm, Explanation, Complexity & Terms (`a<N>.md`):**
 ```powershell
-curl.exe -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/a<N>.md"; code a<N>.md
+curl.exe -LO github.com/omvashishth/d/raw/HEAD/a<N>.md
 ```
 
-**Pull both at once:**
+**If GitHub Pages is enabled (even shorter):**
 ```powershell
-curl.exe -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/<N>.cpp" -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/a<N>.md"; code <N>.cpp a<N>.md
+curl.exe -LO omvashishth.github.io/d/<N>.cpp
+curl.exe -LO omvashishth.github.io/d/a<N>.md
 ```
 
-*(On macOS / Linux / Git Bash, use `curl` instead of `curl.exe` and `&&` instead of `;`.)*
+*(On macOS / Linux / Git Bash, use `curl` instead of `curl.exe`.)*
 
 ---
 
