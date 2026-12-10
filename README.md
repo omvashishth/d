@@ -6,15 +6,22 @@ Complete C++ solutions for the **VIT Department of Computer Engineering — Assi
 
 Run inside **VS Code's terminal** (`Ctrl+\``) on any PC, replacing `<N>` with the file number (`1` to `28`):
 
-**Windows PowerShell:**
+**Pull C++ solution (`<N>.cpp`):**
 ```powershell
 curl.exe -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/<N>.cpp"; code <N>.cpp
 ```
 
-**macOS / Linux / Git Bash:**
-```bash
-curl -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/<N>.cpp" && code <N>.cpp
+**Pull Algorithm, Explanation, Complexity & Terms (`a<N>.md`):**
+```powershell
+curl.exe -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/a<N>.md"; code a<N>.md
 ```
+
+**Pull both at once:**
+```powershell
+curl.exe -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/<N>.cpp" -LO "https://github.com/omvashishth/ds-assignments/raw/HEAD/a<N>.md"; code <N>.cpp a<N>.md
+```
+
+*(On macOS / Linux / Git Bash, use `curl` instead of `curl.exe` and `&&` instead of `;`.)*
 
 ---
 
