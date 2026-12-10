@@ -2,88 +2,54 @@
 #include <string>
 using namespace std;
 
-struct Employee {
-    int id;
+struct Emp {
     string name;
-    double height;
-    double weight;
-    double average() const {
-        return (height + weight) / 2.0;
-    }
+    float h, w, avg;
 };
 
-long long comparisons = 0;
+void mergeArr(Emp a[], int l, int m, int r) {
+    Emp L[50], R[50];
+    int n1 = m - l + 1, n2 = r - m;
+    for (int i = 0; i < n1; i++) L[i] = a[l + i];
+    for (int j = 0; j < n2; j++) R[j] = a[m + 1 + j];
 
-void mergeArrays(Employee arr[], int left, int mid, int right) {
-    int n1 = mid - left + 1;
-    int n2 = right - mid;
-
-    Employee* L = new Employee[n1];
-    Employee* R = new Employee[n2];
-
-    for (int i = 0; i < n1; i++) L[i] = arr[left + i];
-    for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];
-
-    int i = 0, j = 0, k = left;
+    int i = 0, j = 0, k = l;
     while (i < n1 && j < n2) {
-        comparisons++;
-        if (L[i].average() <= R[j].average()) {
-            arr[k++] = L[i++];
-        } else {
-            arr[k++] = R[j++];
-        }
+        if (L[i].avg <= R[j].avg) a[k++] = L[i++];
+        else a[k++] = R[j++];
     }
-
-    while (i < n1) arr[k++] = L[i++];
-    while (j < n2) arr[k++] = R[j++];
-
-    delete[] L;
-    delete[] R;
+    while (i < n1) a[k++] = L[i++];
+    while (j < n2) a[k++] = R[j++];
 }
 
-void mergeSort(Employee arr[], int left, int right) {
-    if (left < right) {
-        int mid = left + (right - left) / 2;
-        mergeSort(arr, left, mid);
-        mergeSort(arr, mid + 1, right);
-        mergeArrays(arr, left, mid, right);
+void mergeSort(Emp a[], int l, int r) {
+    if (l < r) {
+        int m = (l + r) / 2;
+        mergeSort(a, l, m);
+        mergeSort(a, m + 1, r);
+        mergeArr(a, l, m, r);
     }
 }
 
 int main() {
     int n;
+    Emp e[50];
     cout << "Enter number of employees: ";
     cin >> n;
-    if (n <= 0) {
-        cout << "Invalid count.\n";
-        return 0;
-    }
-
-    Employee* emp = new Employee[n];
     for (int i = 0; i < n; i++) {
-        cout << "\nEmployee " << (i + 1) << " ID, Name, Height, Weight: ";
-        cin >> emp[i].id >> emp[i].name >> emp[i].height >> emp[i].weight;
+        cout << "Enter name, height, weight: ";
+        cin >> e[i].name >> e[i].h >> e[i].w;
+        e[i].avg = (e[i].h + e[i].w) / 2.0;
     }
 
-    mergeSort(emp, 0, n - 1);
+    mergeSort(e, 0, n - 1);
 
-    cout << "\nSorted Employees by Average(Height, Weight):\n";
-    cout << "ID\tName\tHeight\tWeight\tAverage\n";
-    cout << "-----------------------------------------\n";
+    cout << "\nSorted Employees (by avg):\n";
     for (int i = 0; i < n; i++) {
-        cout << emp[i].id << "\t" << emp[i].name << "\t"
-             << emp[i].height << "\t" << emp[i].weight << "\t"
-             << emp[i].average() << "\n";
+        cout << e[i].name << "\t" << e[i].h << "\t" << e[i].w << "\t" << e[i].avg << "\n";
     }
 
-    cout << "\nTotal comparisons made: " << comparisons << "\n";
-    cout << "Time Complexity Analysis:\n";
-    cout << "- Best, Average, and Worst Case: O(n log n)\n";
-    cout << "- Space Complexity: O(n)\n";
-    cout << "- Justification: Merge Sort divides the list into halves (log n levels) and merges\n"
-         << "  sorted sublists in linear O(n) time per level, guaranteeing O(n log n) even in\n"
-         << "  worst-case inputs—making it much faster than O(n^2) sorts for large employee lists.\n";
-
-    delete[] emp;
+    cout << "\nTime Complexity: O(n log n) in best, average and worst case.\n";
+    cout << "Merge sort divides in log n steps and merges in O(n), so it is faster than O(n^2) sorts.\n";
     return 0;
 }

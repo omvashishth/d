@@ -6,115 +6,63 @@ struct Node {
     Node* next;
 };
 
-class StudentSet {
-public:
-    Node* head;
-    StudentSet() : head(nullptr) {}
-
-    ~StudentSet() {
-        while (head) {
-            Node* temp = head;
-            head = head->next;
-            delete temp;
-        }
+bool exists(Node* head, int r) {
+    while (head) {
+        if (head->roll == r) return true;
+        head = head->next;
     }
+    return false;
+}
 
-    bool contains(int roll) const {
-        Node* curr = head;
-        while (curr) {
-            if (curr->roll == roll) return true;
-            curr = curr->next;
-        }
-        return false;
-    }
+void insert(Node* &head, int r) {
+    if (exists(head, r)) return;
+    head = new Node{r, head};
+}
 
-    void insert(int roll) {
-        if (contains(roll)) return;
-        Node* node = new Node{roll, head};
-        head = node;
+void display(Node* head) {
+    while (head) {
+        cout << head->roll << " ";
+        head = head->next;
     }
-
-    int count() const {
-        int c = 0;
-        Node* curr = head;
-        while (curr) {
-            c++;
-            curr = curr->next;
-        }
-        return c;
-    }
-
-    void display() const {
-        if (!head) {
-            cout << "{ }";
-            return;
-        }
-        cout << "{ ";
-        Node* curr = head;
-        while (curr) {
-            cout << curr->roll << " ";
-            curr = curr->next;
-        }
-        cout << "}";
-    }
-};
+    cout << "\n";
+}
 
 int main() {
-    int totalStudents, nA, nB, r;
-    StudentSet setA, setB, both, eitherNotBoth, unionAB;
+    int total, nA, nB, r;
+    Node *A = NULL, *B = NULL, *both = NULL, *either = NULL, *uni = NULL;
 
-    cout << "Enter total number of students in SY Computer class: ";
-    cin >> totalStudents;
+    cout << "Enter total students: ";
+    cin >> total;
 
-    cout << "Enter number of students who like Cricket (Set A): ";
+    cout << "Enter count and rolls for Cricket (Set A): ";
     cin >> nA;
-    cout << "Enter roll numbers for Set A:\n";
     for (int i = 0; i < nA; i++) {
         cin >> r;
-        setA.insert(r);
-        unionAB.insert(r);
+        insert(A, r);
+        insert(uni, r);
     }
 
-    cout << "Enter number of students who like Football (Set B): ";
+    cout << "Enter count and rolls for Football (Set B): ";
     cin >> nB;
-    cout << "Enter roll numbers for Set B:\n";
     for (int i = 0; i < nB; i++) {
         cin >> r;
-        setB.insert(r);
-        unionAB.insert(r);
+        insert(B, r);
+        insert(uni, r);
     }
 
-    // a) Both Cricket and Football (A intersect B)
-    for (Node* p = setA.head; p != nullptr; p = p->next) {
-        if (setB.contains(p->roll)) {
-            both.insert(p->roll);
-        } else {
-            eitherNotBoth.insert(p->roll);
-        }
+    for (Node* p = A; p; p = p->next) {
+        if (exists(B, p->roll)) insert(both, p->roll);
+        else insert(either, p->roll);
+    }
+    for (Node* p = B; p; p = p->next) {
+        if (!exists(A, p->roll)) insert(either, p->roll);
     }
 
-    // b) Symmetric difference: (A - B) U (B - A)
-    for (Node* q = setB.head; q != nullptr; q = q->next) {
-        if (!setA.contains(q->roll)) {
-            eitherNotBoth.insert(q->roll);
-        }
-    }
+    int uniCount = 0;
+    for (Node* p = uni; p; p = p->next) uniCount++;
 
-    int neitherCount = totalStudents - unionAB.count();
-    if (neitherCount < 0) neitherCount = 0;
-
-    cout << "\nSet A (Cricket): ";
-    setA.display();
-    cout << "\nSet B (Football): ";
-    setB.display();
-
-    cout << "\na) Students liking BOTH Cricket and Football: ";
-    both.display();
-
-    cout << "\nb) Students liking EITHER Cricket or Football, but NOT both: ";
-    eitherNotBoth.display();
-
-    cout << "\nc) Number of students liking NEITHER Cricket nor Football: " << neitherCount << "\n";
-
+    cout << "Both Cricket & Football: "; display(both);
+    cout << "Either but not both: "; display(either);
+    cout << "Neither count: " << (total - uniCount) << "\n";
     return 0;
 }

@@ -1,113 +1,44 @@
 #include <iostream>
 using namespace std;
 
-struct PriceNode {
+struct Node {
     int price;
-    PriceNode* next;
+    Node* next;
 };
 
-class StockTracker {
-private:
-    PriceNode* topNode;
+Node* top = NULL;
 
-public:
-    StockTracker() : topNode(nullptr) {}
+bool isEmpty() {
+    return top == NULL;
+}
 
-    ~StockTracker() {
-        while (!isEmpty()) {
-            remove();
-        }
-    }
+void record(int price) {
+    top = new Node{price, top};
+}
 
-    bool isEmpty() const {
-        return topNode == nullptr;
-    }
+int remove() {
+    if (isEmpty()) return -1;
+    Node* t = top;
+    int val = t->price;
+    top = top->next;
+    delete t;
+    return val;
+}
 
-    void record(int price) {
-        PriceNode* node = new PriceNode{price, topNode};
-        topNode = node;
-        cout << "Recorded stock price: " << price << "\n";
-    }
-
-    int remove() {
-        if (isEmpty()) {
-            cout << "No prices recorded (stack empty).\n";
-            return -1;
-        }
-        PriceNode* temp = topNode;
-        int val = temp->price;
-        topNode = topNode->next;
-        delete temp;
-        return val;
-    }
-
-    int latest() const {
-        if (isEmpty()) {
-            cout << "No prices recorded.\n";
-            return -1;
-        }
-        return topNode->price;
-    }
-
-    void display() const {
-        if (isEmpty()) {
-            cout << "History is empty.\n";
-            return;
-        }
-        cout << "Price History (latest -> oldest): ";
-        PriceNode* curr = topNode;
-        while (curr) {
-            cout << curr->price << " ";
-            curr = curr->next;
-        }
-        cout << "\n";
-    }
-};
+int latest() {
+    if (isEmpty()) return -1;
+    return top->price;
+}
 
 int main() {
-    StockTracker tracker;
-    int choice, price;
-
+    int ch, p;
     do {
-        cout << "\n--- Stock Price Tracker (Linked Stack) ---\n";
-        cout << "1. record(price)\n";
-        cout << "2. remove() [pop latest]\n";
-        cout << "3. latest() [peek]\n";
-        cout << "4. isEmpty()\n";
-        cout << "5. Display History\n";
-        cout << "0. Exit\n";
-        cout << "Enter choice: ";
-        cin >> choice;
-
-        switch (choice) {
-            case 1:
-                cout << "Enter stock price (integer): ";
-                cin >> price;
-                tracker.record(price);
-                break;
-            case 2: {
-                int removed = tracker.remove();
-                if (removed != -1) cout << "Removed price: " << removed << "\n";
-                break;
-            }
-            case 3: {
-                int p = tracker.latest();
-                if (p != -1) cout << "Latest price: " << p << "\n";
-                break;
-            }
-            case 4:
-                cout << (tracker.isEmpty() ? "Stack is EMPTY.\n" : "Stack is NOT empty.\n");
-                break;
-            case 5:
-                tracker.display();
-                break;
-            case 0:
-                cout << "Exiting...\n";
-                break;
-            default:
-                cout << "Invalid choice!\n";
-        }
-    } while (choice != 0);
-
+        cout << "\n1.record 2.remove 3.latest 4.isEmpty 0.Exit: ";
+        cin >> ch;
+        if (ch == 1) { cin >> p; record(p); }
+        else if (ch == 2) cout << "Removed: " << remove() << "\n";
+        else if (ch == 3) cout << "Latest: " << latest() << "\n";
+        else if (ch == 4) cout << (isEmpty() ? "Empty" : "Not Empty") << "\n";
+    } while (ch != 0);
     return 0;
 }

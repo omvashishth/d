@@ -1,85 +1,50 @@
 #include <iostream>
-#include <vector>
-#include <queue>
-#include <utility>
 using namespace std;
 
-struct Edge {
-    int to;
-    int weight;
+struct Node {
+    int v, w;
+    Node* next;
 };
 
-void printPath(const vector<int>& parent, int node) {
-    if (node == -1) return;
-    if (parent[node] != -1) {
-        printPath(parent, parent[node]);
-        cout << " -> ";
-    }
-    cout << node;
+Node* adj[20];
+
+void addEdge(int u, int v, int w) {
+    adj[u] = new Node{v, w, adj[u]};
+    adj[v] = new Node{u, w, adj[v]};
 }
 
 int main() {
-    int v, e, isDirected;
-    cout << "Enter number of vertices (0-indexed): ";
-    cin >> v;
-    cout << "Enter number of edges: ";
-    cin >> e;
-    cout << "Is the graph directed? (1 = Yes, 0 = No): ";
-    cin >> isDirected;
-
-    vector<vector<Edge>> adj(v);
-    cout << "Enter " << e << " edges (u v weight, non-negative weight):\n";
-    for (int i = 0; i < e; i++) {
-        int u, w, wt;
-        cin >> u >> w >> wt;
-        if (u >= 0 && u < v && w >= 0 && w < v && wt >= 0) {
-            adj[u].push_back({w, wt});
-            if (!isDirected) adj[w].push_back({u, wt});
-        }
+    int V, E, u, v, w, src, dest;
+    cout << "Enter vertices and edges: ";
+    cin >> V >> E;
+    for (int i = 0; i < V; i++) adj[i] = NULL;
+    for (int i = 0; i < E; i++) {
+        cin >> u >> v >> w;
+        addEdge(u, v, w);
     }
 
-    int src, dest;
-    cout << "Enter source and destination vertices: ";
+    cout << "Enter source and destination: ";
     cin >> src >> dest;
-    if (src < 0 || src >= v || dest < 0 || dest >= v) {
-        cout << "Invalid source or destination vertex!\n";
-        return 0;
-    }
 
-    const int INF = 1e9;
-    vector<int> dist(v, INF);
-    vector<int> parent(v, -1);
-    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-
+    int dist[20], vis[20];
+    for (int i = 0; i < V; i++) { dist[i] = 999999; vis[i] = 0; }
     dist[src] = 0;
-    pq.push({0, src});
 
-    while (!pq.empty()) {
-        int d = pq.top().first;
-        int u = pq.top().second;
-        pq.pop();
+    for (int count = 0; count < V; count++) {
+        int minU = -1;
+        for (int i = 0; i < V; i++) {
+            if (!vis[i] && (minU == -1 || dist[i] < dist[minU])) minU = i;
+        }
+        if (minU == -1 || dist[minU] == 999999) break;
+        vis[minU] = 1;
 
-        if (d > dist[u]) continue;
-
-        for (size_t i = 0; i < adj[u].size(); i++) {
-            int nextV = adj[u][i].to;
-            int wt = adj[u][i].weight;
-            if (dist[u] + wt < dist[nextV]) {
-                dist[nextV] = dist[u] + wt;
-                parent[nextV] = u;
-                pq.push({dist[nextV], nextV});
+        for (Node* p = adj[minU]; p; p = p->next) {
+            if (dist[minU] + p->w < dist[p->v]) {
+                dist[p->v] = dist[minU] + p->w;
             }
         }
     }
 
-    if (dist[dest] == INF) {
-        cout << "\nNo path exists from " << src << " to " << dest << ".\n";
-    } else {
-        cout << "\nShortest Distance from " << src << " to " << dest << " = " << dist[dest] << "\n";
-        cout << "Shortest Path: ";
-        printPath(parent, dest);
-        cout << "\n";
-    }
-
+    cout << "Shortest distance from " << src << " to " << dest << " = " << dist[dest] << "\n";
     return 0;
 }

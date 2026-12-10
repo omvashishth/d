@@ -1,79 +1,52 @@
 #include <iostream>
-#include <vector>
-#include <queue>
-#include <utility>
 using namespace std;
 
-struct Edge {
-    int to;
-    int weight;
+struct Node {
+    int v, w;
+    Node* next;
 };
 
-int main() {
-    int v, e;
-    cout << "Enter number of vertices (0-indexed): ";
-    cin >> v;
-    cout << "Enter number of edges: ";
-    cin >> e;
+Node* adj[20];
 
-    vector<vector<Edge>> adj(v);
-    cout << "Enter " << e << " undirected weighted edges (u v weight):\n";
-    for (int i = 0; i < e; i++) {
-        int u, w, wt;
-        cin >> u >> w >> wt;
-        if (u >= 0 && u < v && w >= 0 && w < v) {
-            adj[u].push_back({w, wt});
-            adj[w].push_back({u, wt});
-        }
+void addEdge(int u, int v, int w) {
+    adj[u] = new Node{v, w, adj[u]};
+    adj[v] = new Node{u, w, adj[v]};
+}
+
+int main() {
+    int V, E, u, v, w;
+    cout << "Enter vertices and edges: ";
+    cin >> V >> E;
+    for (int i = 0; i < V; i++) adj[i] = NULL;
+    for (int i = 0; i < E; i++) {
+        cin >> u >> v >> w;
+        addEdge(u, v, w);
     }
 
-    int start;
-    cout << "Enter starting vertex for Prim's MST (0 to " << (v - 1) << "): ";
-    cin >> start;
+    int key[20], parent[20], vis[20];
+    for (int i = 0; i < V; i++) { key[i] = 999999; parent[i] = -1; vis[i] = 0; }
+    key[0] = 0;
 
-    vector<bool> inMST(v, false);
-    vector<int> key(v, 1e9);
-    vector<int> parent(v, -1);
-
-    // Min-heap storing {key, vertex}
-    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-    key[start] = 0;
-    pq.push({0, start});
-
-    int totalWeight = 0;
-    int visitedCount = 0;
-
-    while (!pq.empty()) {
-        int u = pq.top().second;
-        int k = pq.top().first;
-        pq.pop();
-
-        if (inMST[u]) continue;
-        inMST[u] = true;
-        totalWeight += k;
-        visitedCount++;
-
-        for (size_t i = 0; i < adj[u].size(); i++) {
-            int nextV = adj[u][i].to;
-            int wt = adj[u][i].weight;
-            if (!inMST[nextV] && wt < key[nextV]) {
-                key[nextV] = wt;
-                parent[nextV] = u;
-                pq.push({key[nextV], nextV});
+    for (int count = 0; count < V; count++) {
+        int minU = -1;
+        for (int i = 0; i < V; i++) {
+            if (!vis[i] && (minU == -1 || key[i] < key[minU])) minU = i;
+        }
+        vis[minU] = 1;
+        for (Node* p = adj[minU]; p; p = p->next) {
+            if (!vis[p->v] && p->w < key[p->v]) {
+                key[p->v] = p->w;
+                parent[p->v] = minU;
             }
         }
     }
 
-    cout << "\n--- Prim's Minimum Spanning Tree ---\n";
-    for (int i = 0; i < v; i++) {
-        if (parent[i] != -1) {
-            cout << parent[i] << " -- " << i << "  (Weight: " << key[i] << ")\n";
-        }
+    int total = 0;
+    cout << "Prim's MST:\n";
+    for (int i = 1; i < V; i++) {
+        cout << parent[i] << " - " << i << " : " << key[i] << "\n";
+        total += key[i];
     }
-    if (visitedCount < v) {
-        cout << "Note: Graph is disconnected; MST covers only reachable component.\n";
-    }
-    cout << "Total MST Weight: " << totalWeight << "\n";
-
+    cout << "Total Cost = " << total << "\n";
     return 0;
 }

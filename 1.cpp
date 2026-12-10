@@ -1,98 +1,68 @@
 #include <iostream>
 using namespace std;
 
-const int MAX_LEN = 200;
-
-int strLength(const char str[]) {
-    int len = 0;
-    while (str[len] != '\0') {
-        len++;
-    }
-    return len;
-}
-
-void strCopy(char dest[], const char src[]) {
+int strLen(char s[]) {
     int i = 0;
-    while (src[i] != '\0') {
-        dest[i] = src[i];
-        i++;
-    }
-    dest[i] = '\0';
+    while (s[i] != '\0') i++;
+    return i;
 }
 
-void strReverse(char str[]) {
-    int left = 0;
-    int right = strLength(str) - 1;
-    while (left < right) {
-        char temp = str[left];
-        str[left] = str[right];
-        str[right] = temp;
-        left++;
-        right--;
+void strCopy(char d[], char s[]) {
+    int i = 0;
+    while (s[i] != '\0') {
+        d[i] = s[i];
+        i++;
+    }
+    d[i] = '\0';
+}
+
+void strRev(char s[]) {
+    int i = 0, j = strLen(s) - 1;
+    while (i < j) {
+        char t = s[i];
+        s[i] = s[j];
+        s[j] = t;
+        i++;
+        j--;
     }
 }
 
-void strConcat(char dest[], const char src[]) {
-    int i = strLength(dest);
-    int j = 0;
-    while (src[j] != '\0' && i < MAX_LEN - 1) {
-        dest[i] = src[j];
-        i++;
-        j++;
+void strConcat(char d[], char s[]) {
+    int i = strLen(d), j = 0;
+    while (s[j] != '\0') {
+        d[i++] = s[j++];
     }
-    dest[i] = '\0';
+    d[i] = '\0';
 }
 
 int main() {
-    char str1[MAX_LEN], str2[MAX_LEN], copyBuf[MAX_LEN];
-    int choice;
+    char s1[100], s2[100], temp[200];
+    int ch;
 
-    cout << "Enter first string: ";
-    cin.getline(str1, MAX_LEN);
+    cout << "Enter string: ";
+    cin.getline(s1, 100);
 
     do {
-        cout << "\n--- String Operations Menu ---\n";
-        cout << "1. Length Calculation\n";
-        cout << "2. Copy String\n";
-        cout << "3. Reverse String\n";
-        cout << "4. Concatenate Strings\n";
-        cout << "5. Enter New First String\n";
-        cout << "0. Exit\n";
-        cout << "Enter choice: ";
-        cin >> choice;
+        cout << "\n1.Length 2.Copy 3.Reverse 4.Concat 0.Exit: ";
+        cin >> ch;
         cin.ignore();
-
-        switch (choice) {
-            case 1:
-                cout << "Length of \"" << str1 << "\" = " << strLength(str1) << "\n";
-                break;
-            case 2:
-                strCopy(copyBuf, str1);
-                cout << "Copied string: \"" << copyBuf << "\"\n";
-                break;
-            case 3:
-                strCopy(copyBuf, str1);
-                strReverse(copyBuf);
-                cout << "Reversed string: \"" << copyBuf << "\"\n";
-                break;
-            case 4:
-                cout << "Enter second string to concatenate: ";
-                cin.getline(str2, MAX_LEN);
-                strCopy(copyBuf, str1);
-                strConcat(copyBuf, str2);
-                cout << "Concatenated string: \"" << copyBuf << "\"\n";
-                break;
-            case 5:
-                cout << "Enter new string: ";
-                cin.getline(str1, MAX_LEN);
-                break;
-            case 0:
-                cout << "Exiting...\n";
-                break;
-            default:
-                cout << "Invalid choice!\n";
+        if (ch == 1) {
+            cout << "Length = " << strLen(s1) << "\n";
+        } else if (ch == 2) {
+            strCopy(temp, s1);
+            cout << "Copied: " << temp << "\n";
+        } else if (ch == 3) {
+            strCopy(temp, s1);
+            strRev(temp);
+            cout << "Reversed: " << temp << "\n";
+        } else if (ch == 4) {
+            cout << "Enter second string: ";
+            cin.getline(s2, 100);
+            strCopy(temp, s1);
+            strConcat(temp, s2);
+            cout << "Concatenated: " << temp << "\n";
         }
-    } while (choice != 0);
+    } while (ch != 0);
 
     return 0;
 }

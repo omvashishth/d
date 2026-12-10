@@ -1,77 +1,56 @@
 #include <iostream>
 using namespace std;
 
-const int MAX_TERMS = 200;
-
-struct Triplet {
-    int row;
-    int col;
-    int val;
-};
-
-void displayTriplet(const Triplet t[]) {
-    int n = t[0].val;
-    cout << "\nRow\tCol\tValue\n";
-    cout << "---------------------\n";
+void displayTriplet(int sp[50][3]) {
+    int n = sp[0][2];
+    cout << "Row\tCol\tVal\n";
     for (int i = 0; i <= n; i++) {
-        cout << t[i].row << "\t" << t[i].col << "\t" << t[i].val << "\n";
+        cout << sp[i][0] << "\t" << sp[i][1] << "\t" << sp[i][2] << "\n";
     }
 }
 
-void fastTranspose(const Triplet a[], Triplet b[]) {
-    int numCols = a[0].col;
-    int numTerms = a[0].val;
+void fastTranspose(int a[50][3], int b[50][3]) {
+    int cols = a[0][1], n = a[0][2];
+    int total[20] = {0}, index[20] = {0};
 
-    b[0].row = a[0].col;
-    b[0].col = a[0].row;
-    b[0].val = numTerms;
+    b[0][0] = cols;
+    b[0][1] = a[0][0];
+    b[0][2] = n;
 
-    if (numTerms <= 0) return;
+    if (n == 0) return;
 
-    int* rowTerms = new int[numCols]();
-    int* startingPos = new int[numCols]();
+    for (int i = 1; i <= n; i++) total[a[i][1]]++;
 
-    for (int i = 1; i <= numTerms; i++) {
-        rowTerms[a[i].col]++;
+    index[0] = 1;
+    for (int i = 1; i < cols; i++) index[i] = index[i - 1] + total[i - 1];
+
+    for (int i = 1; i <= n; i++) {
+        int pos = index[a[i][1]]++;
+        b[pos][0] = a[i][1];
+        b[pos][1] = a[i][0];
+        b[pos][2] = a[i][2];
     }
-
-    startingPos[0] = 1;
-    for (int i = 1; i < numCols; i++) {
-        startingPos[i] = startingPos[i - 1] + rowTerms[i - 1];
-    }
-
-    for (int i = 1; i <= numTerms; i++) {
-        int pos = startingPos[a[i].col]++;
-        b[pos].row = a[i].col;
-        b[pos].col = a[i].row;
-        b[pos].val = a[i].val;
-    }
-
-    delete[] rowTerms;
-    delete[] startingPos;
 }
 
 int main() {
-    int rows, cols, numTerms;
-    Triplet a[MAX_TERMS], b[MAX_TERMS];
+    int r, c, n, a[50][3], b[50][3];
+    cout << "Enter rows, cols and non-zero terms: ";
+    cin >> r >> c >> n;
 
-    cout << "Enter number of rows, columns, and non-zero terms: ";
-    cin >> rows >> cols >> numTerms;
+    a[0][0] = r;
+    a[0][1] = c;
+    a[0][2] = n;
 
-    a[0].row = rows;
-    a[0].col = cols;
-    a[0].val = numTerms;
-
-    cout << "Enter (row col value) in row-major order (0-indexed):\n";
-    for (int i = 1; i <= numTerms; i++) {
-        cin >> a[i].row >> a[i].col >> a[i].val;
+    cout << "Enter (row col val):\n";
+    for (int i = 1; i <= n; i++) {
+        cin >> a[i][0] >> a[i][1] >> a[i][2];
     }
 
-    cout << "\nOriginal Triplet Matrix:";
+    cout << "\nOriginal Triplet:\n";
     displayTriplet(a);
 
     fastTranspose(a, b);
-    cout << "\nFast Transposed Triplet Matrix:";
+    cout << "\nFast Transpose:\n";
     displayTriplet(b);
 
     return 0;

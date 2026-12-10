@@ -3,133 +3,64 @@ using namespace std;
 
 struct Node {
     int data;
-    Node* left;
-    Node* right;
+    Node *left, *right;
 };
 
-class BST {
-private:
-    Node* root;
+Node* insert(Node* root, int val) {
+    if (!root) return new Node{val, NULL, NULL};
+    if (val < root->data) root->left = insert(root->left, val);
+    else if (val > root->data) root->right = insert(root->right, val);
+    return root;
+}
 
-    Node* insertRec(Node* node, int val) {
-        if (!node) return new Node{val, nullptr, nullptr};
-        if (val < node->data) node->left = insertRec(node->left, val);
-        else if (val > node->data) node->right = insertRec(node->right, val);
-        return node;
-    }
+Node* findMin(Node* root) {
+    while (root->left) root = root->left;
+    return root;
+}
 
-    Node* findMinNode(Node* node) const {
-        while (node && node->left) node = node->left;
-        return node;
-    }
-
-    Node* deleteRec(Node* node, int key, bool& deleted) {
-        if (!node) return nullptr;
-
-        if (key < node->data) {
-            node->left = deleteRec(node->left, key, deleted);
-        } else if (key > node->data) {
-            node->right = deleteRec(node->right, key, deleted);
+Node* deleteNode(Node* root, int key) {
+    if (!root) return NULL;
+    if (key < root->data) root->left = deleteNode(root->left, key);
+    else if (key > root->data) root->right = deleteNode(root->right, key);
+    else {
+        if (!root->left && !root->right) {
+            delete root;
+            return NULL;
+        } else if (!root->left) {
+            Node* t = root->right;
+            delete root;
+            return t;
+        } else if (!root->right) {
+            Node* t = root->left;
+            delete root;
+            return t;
         } else {
-            deleted = true;
-            if (!node->left && !node->right) {
-                delete node;
-                return nullptr;
-            } else if (!node->left) {
-                Node* temp = node->right;
-                delete node;
-                return temp;
-            } else if (!node->right) {
-                Node* temp = node->left;
-                delete node;
-                return temp;
-            } else {
-                Node* succ = findMinNode(node->right);
-                node->data = succ->data;
-                bool dummy = false;
-                node->right = deleteRec(node->right, succ->data, dummy);
-            }
+            Node* succ = findMin(root->right);
+            root->data = succ->data;
+            root->right = deleteNode(root->right, succ->data);
         }
-        return node;
     }
+    return root;
+}
 
-    void inorderRec(Node* node) const {
-        if (!node) return;
-        inorderRec(node->left);
-        cout << node->data << " ";
-        inorderRec(node->right);
-    }
-
-    void destroy(Node* node) {
-        if (!node) return;
-        destroy(node->left);
-        destroy(node->right);
-        delete node;
-    }
-
-public:
-    BST() : root(nullptr) {}
-    ~BST() { destroy(root); }
-
-    void insert(int val) { root = insertRec(root, val); }
-
-    void remove(int key) {
-        bool deleted = false;
-        root = deleteRec(root, key, deleted);
-        if (deleted) cout << "Deleted " << key << " from BST.\n";
-        else cout << "Key " << key << " not found in BST.\n";
-    }
-
-    void display() const {
-        cout << "BST (Inorder): ";
-        inorderRec(root);
-        cout << "\n";
-    }
-};
+void inorder(Node* root) {
+    if (!root) return;
+    inorder(root->left);
+    cout << root->data << " ";
+    inorder(root->right);
+}
 
 int main() {
-    BST tree;
-    int n, val, choice;
-
-    cout << "Enter number of initial nodes: ";
+    Node* root = NULL;
+    int n, val, key;
+    cout << "Enter number of nodes: ";
     cin >> n;
-    cout << "Enter " << n << " values:\n";
-    for (int i = 0; i < n; i++) {
-        cin >> val;
-        tree.insert(val);
-    }
+    for (int i = 0; i < n; i++) { cin >> val; root = insert(root, val); }
 
-    do {
-        cout << "\n--- BST Delete Menu ---\n";
-        cout << "1. Insert Node\n";
-        cout << "2. Delete Node\n";
-        cout << "3. Display BST (Inorder)\n";
-        cout << "0. Exit\n";
-        cout << "Enter choice: ";
-        cin >> choice;
-
-        switch (choice) {
-            case 1:
-                cout << "Enter value to insert: ";
-                cin >> val;
-                tree.insert(val);
-                break;
-            case 2:
-                cout << "Enter value to delete: ";
-                cin >> val;
-                tree.remove(val);
-                tree.display();
-                break;
-            case 3:
-                tree.display();
-                break;
-            case 0:
-                cout << "Exiting...\n";
-                break;
-            default:
-                cout << "Invalid choice!\n";
-        }
-    } while (choice != 0);
-
+    cout << "Inorder: "; inorder(root); cout << "\n";
+    cout << "Enter value to delete: ";
+    cin >> key;
+    root = deleteNode(root, key);
+    cout << "After delete: "; inorder(root); cout << "\n";
     return 0;
 }

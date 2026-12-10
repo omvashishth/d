@@ -2,24 +2,21 @@
 #include <queue>
 using namespace std;
 
-const int MAX_V = 20;
+int adj[20][20], v;
+bool vis[20];
 
-void bfs(int adj[MAX_V][MAX_V], int v, int start) {
-    bool visited[MAX_V] = {false};
+void bfs(int start) {
+    for (int i = 0; i < v; i++) vis[i] = false;
     queue<int> q;
-
-    visited[start] = true;
+    vis[start] = true;
     q.push(start);
-
-    cout << "BFS Traversal: ";
+    cout << "BFS: ";
     while (!q.empty()) {
-        int curr = q.front();
-        q.pop();
-        cout << curr << " ";
-
+        int u = q.front(); q.pop();
+        cout << u << " ";
         for (int i = 0; i < v; i++) {
-            if (adj[curr][i] != 0 && !visited[i]) {
-                visited[i] = true;
+            if (adj[u][i] && !vis[i]) {
+                vis[i] = true;
                 q.push(i);
             }
         }
@@ -27,62 +24,30 @@ void bfs(int adj[MAX_V][MAX_V], int v, int start) {
     cout << "\n";
 }
 
-void dfsRec(int adj[MAX_V][MAX_V], int v, int curr, bool visited[]) {
-    visited[curr] = true;
-    cout << curr << " ";
+void dfs(int u) {
+    vis[u] = true;
+    cout << u << " ";
     for (int i = 0; i < v; i++) {
-        if (adj[curr][i] != 0 && !visited[i]) {
-            dfsRec(adj, v, i, visited);
-        }
+        if (adj[u][i] && !vis[i]) dfs(i);
     }
-}
-
-void dfs(int adj[MAX_V][MAX_V], int v, int start) {
-    bool visited[MAX_V] = {false};
-    cout << "DFS Traversal: ";
-    dfsRec(adj, v, start, visited);
-    cout << "\n";
 }
 
 int main() {
-    int v, e, isDirected;
-    int adj[MAX_V][MAX_V] = {0};
-
-    cout << "Enter number of vertices (max 20, 0-indexed): ";
-    cin >> v;
-    cout << "Enter number of edges: ";
-    cin >> e;
-    cout << "Is the graph directed? (1 = Yes, 0 = No): ";
-    cin >> isDirected;
-
-    cout << "Enter " << e << " edges (u v):\n";
+    int e, u, w, start;
+    cout << "Enter vertices and edges: ";
+    cin >> v >> e;
     for (int i = 0; i < e; i++) {
-        int u, w;
         cin >> u >> w;
-        if (u >= 0 && u < v && w >= 0 && w < v) {
-            adj[u][w] = 1;
-            if (!isDirected) adj[w][u] = 1;
-        }
+        adj[u][w] = adj[w][u] = 1;
     }
 
-    cout << "\nAdjacency Matrix:\n";
-    for (int i = 0; i < v; i++) {
-        for (int j = 0; j < v; j++) {
-            cout << adj[i][j] << " ";
-        }
-        cout << "\n";
-    }
-
-    int start;
-    cout << "\nEnter starting vertex (0 to " << (v - 1) << "): ";
+    cout << "Enter start vertex: ";
     cin >> start;
+    bfs(start);
 
-    if (start >= 0 && start < v) {
-        bfs(adj, v, start);
-        dfs(adj, v, start);
-    } else {
-        cout << "Invalid starting vertex!\n";
-    }
-
+    for (int i = 0; i < v; i++) vis[i] = false;
+    cout << "DFS: ";
+    dfs(start);
+    cout << "\n";
     return 0;
 }

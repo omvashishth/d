@@ -1,103 +1,69 @@
 #include <iostream>
 using namespace std;
 
-int passCount = 0;
+int pass = 0;
 
-void printArray(const float arr[], int n) {
-    for (int i = 0; i < n; i++) {
-        cout << arr[i] << " ";
-    }
+void printArr(int a[], int n) {
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
     cout << "\n";
 }
 
-void swapVals(float& a, float& b) {
-    float temp = a;
-    a = b;
-    b = temp;
-}
-
-int partitionArr(float arr[], int low, int high, int n) {
-    float pivot = arr[high];
-    int i = low - 1;
-
+int partitionArr(int a[], int low, int high, int n) {
+    int pivot = a[high], i = low - 1;
     for (int j = low; j < high; j++) {
-        if (arr[j] <= pivot) {
+        if (a[j] <= pivot) {
             i++;
-            swapVals(arr[i], arr[j]);
+            int t = a[i]; a[i] = a[j]; a[j] = t;
         }
     }
-    swapVals(arr[i + 1], arr[high]);
+    int t = a[i + 1]; a[i + 1] = a[high]; a[high] = t;
 
-    passCount++;
-    cout << "Pass " << passCount << " (pivot=" << pivot << "): ";
-    printArray(arr, n);
-
+    pass++;
+    cout << "Pass " << pass << ": ";
+    printArr(a, n);
     return i + 1;
 }
 
-void quickSort(float arr[], int low, int high, int n) {
+void quickSort(int a[], int low, int high, int n) {
     if (low < high) {
-        int pi = partitionArr(arr, low, high, n);
-        quickSort(arr, low, pi - 1, n);
-        quickSort(arr, pi + 1, high, n);
+        int pi = partitionArr(a, low, high, n);
+        quickSort(a, low, pi - 1, n);
+        quickSort(a, pi + 1, high, n);
     }
 }
 
-void findMinMax(const float arr[], int low, int high, float& minVal, float& maxVal) {
+void findMinMax(int a[], int low, int high, int &mn, int &mx) {
     if (low == high) {
-        minVal = maxVal = arr[low];
+        mn = mx = a[low];
         return;
     }
     if (high == low + 1) {
-        if (arr[low] < arr[high]) {
-            minVal = arr[low];
-            maxVal = arr[high];
-        } else {
-            minVal = arr[high];
-            maxVal = arr[low];
-        }
+        if (a[low] < a[high]) { mn = a[low]; mx = a[high]; }
+        else { mn = a[high]; mx = a[low]; }
         return;
     }
-
-    int mid = low + (high - low) / 2;
-    float min1, max1, min2, max2;
-    findMinMax(arr, low, mid, min1, max1);
-    findMinMax(arr, mid + 1, high, min2, max2);
-
-    minVal = (min1 < min2) ? min1 : min2;
-    maxVal = (max1 > max2) ? max1 : max2;
+    int mid = (low + high) / 2;
+    int mn1, mx1, mn2, mx2;
+    findMinMax(a, low, mid, mn1, mx1);
+    findMinMax(a, mid + 1, high, mn2, mx2);
+    mn = (mn1 < mn2) ? mn1 : mn2;
+    mx = (mx1 > mx2) ? mx1 : mx2;
 }
 
 int main() {
-    int n;
+    int n, a[50];
     cout << "Enter number of students: ";
     cin >> n;
-    if (n <= 0) {
-        cout << "Invalid count.\n";
-        return 0;
-    }
+    cout << "Enter marks:\n";
+    for (int i = 0; i < n; i++) cin >> a[i];
 
-    float* marks = new float[n];
-    cout << "Enter marks of " << n << " students:\n";
-    for (int i = 0; i < n; i++) {
-        cin >> marks[i];
-    }
+    int mn, mx;
+    findMinMax(a, 0, n - 1, mn, mx);
+    cout << "Min = " << mn << ", Max = " << mx << "\n\n";
 
-    float minMark, maxMark;
-    findMinMax(marks, 0, n - 1, minMark, maxMark);
-    cout << "\n[Divide & Conquer] Minimum Marks: " << minMark
-         << ", Maximum Marks: " << maxMark << "\n\n";
+    quickSort(a, 0, n - 1, n);
 
-    cout << "Initial Array: ";
-    printArray(marks, n);
-
-    quickSort(marks, 0, n - 1, n);
-
-    cout << "\nSorted Marks (Ascending): ";
-    printArray(marks, n);
-    cout << "Total partition passes: " << passCount << "\n";
-    cout << "Analysis: Average/Best Time = O(n log n), Worst Time = O(n^2) when already sorted with end pivot.\n";
-
-    delete[] marks;
+    cout << "\nSorted Marks: ";
+    printArr(a, n);
     return 0;
 }

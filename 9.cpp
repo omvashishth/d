@@ -1,124 +1,66 @@
 #include <iostream>
 using namespace std;
 
-struct Term {
-    int coeff;
-    int exp;
-    Term* next;
+struct Node {
+    int c, e;
+    Node* next;
 };
 
-class Polynomial {
-private:
-    Term* head;
-
-public:
-    Polynomial() : head(nullptr) {}
-
-    ~Polynomial() {
-        while (head) {
-            Term* t = head;
-            head = head->next;
-            delete t;
-        }
+void insertTerm(Node* &head, int c, int e) {
+    if (c == 0) return;
+    Node *prev = NULL, *curr = head;
+    while (curr && curr->e > e) {
+        prev = curr;
+        curr = curr->next;
     }
-
-    void insertTerm(int coeff, int exp) {
-        if (coeff == 0) return;
-
-        Term* prev = nullptr;
-        Term* curr = head;
-        while (curr && curr->exp > exp) {
-            prev = curr;
-            curr = curr->next;
-        }
-
-        if (curr && curr->exp == exp) {
-            curr->coeff += coeff;
-            if (curr->coeff == 0) {
-                if (!prev) head = curr->next;
-                else prev->next = curr->next;
-                delete curr;
-            }
-        } else {
-            Term* node = new Term{coeff, exp, curr};
-            if (!prev) head = node;
-            else prev->next = node;
-        }
+    if (curr && curr->e == e) {
+        curr->c += c;
+    } else {
+        Node* n = new Node{c, e, curr};
+        if (!prev) head = n;
+        else prev->next = n;
     }
+}
 
-    void read() {
-        int n, c, e;
-        cout << "Enter number of terms: ";
-        cin >> n;
-        for (int i = 0; i < n; i++) {
-            cout << "Term " << (i + 1) << " (coeff exp): ";
-            cin >> c >> e;
-            insertTerm(c, e);
-        }
+void readPoly(Node* &head) {
+    int n, c, e;
+    cout << "Enter number of terms: ";
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        cout << "Enter coeff and exp: ";
+        cin >> c >> e;
+        insertTerm(head, c, e);
     }
+}
 
-    void display() const {
-        if (!head) {
-            cout << "0\n";
-            return;
-        }
-        Term* curr = head;
-        bool first = true;
-        while (curr) {
-            if (!first && curr->coeff > 0) cout << " + ";
-            else if (curr->coeff < 0) cout << (first ? "-" : " - ");
-
-            int absC = (curr->coeff < 0) ? -curr->coeff : curr->coeff;
-            if (curr->exp == 0 || absC != 1) cout << absC;
-            if (curr->exp > 0) {
-                cout << "x";
-                if (curr->exp > 1) cout << "^" << curr->exp;
-            }
-            first = false;
-            curr = curr->next;
-        }
-        cout << "\n";
+void display(Node* head) {
+    while (head) {
+        cout << head->c << "x^" << head->e;
+        if (head->next) cout << " + ";
+        head = head->next;
     }
+    cout << "\n";
+}
 
-    static void add(const Polynomial& p1, const Polynomial& p2, Polynomial& res) {
-        Term* a = p1.head;
-        Term* b = p2.head;
-        while (a && b) {
-            if (a->exp > b->exp) {
-                res.insertTerm(a->coeff, a->exp);
-                a = a->next;
-            } else if (b->exp > a->exp) {
-                res.insertTerm(b->coeff, b->exp);
-                b = b->next;
-            } else {
-                res.insertTerm(a->coeff + b->coeff, a->exp);
-                a = a->next;
-                b = b->next;
-            }
-        }
-        while (a) {
-            res.insertTerm(a->coeff, a->exp);
-            a = a->next;
-        }
-        while (b) {
-            res.insertTerm(b->coeff, b->exp);
-            b = b->next;
-        }
+Node* addPoly(Node* a, Node* b) {
+    Node* res = NULL;
+    while (a && b) {
+        if (a->e > b->e) { insertTerm(res, a->c, a->e); a = a->next; }
+        else if (b->e > a->e) { insertTerm(res, b->c, b->e); b = b->next; }
+        else { insertTerm(res, a->c + b->c, a->e); a = a->next; b = b->next; }
     }
-};
+    while (a) { insertTerm(res, a->c, a->e); a = a->next; }
+    while (b) { insertTerm(res, b->c, b->e); b = b->next; }
+    return res;
+}
 
 int main() {
-    Polynomial p1, p2, sum;
-    cout << "--- Enter First Polynomial ---\n";
-    p1.read();
-    cout << "--- Enter Second Polynomial ---\n";
-    p2.read();
-
-    Polynomial::add(p1, p2, sum);
-
-    cout << "\nP1(x) = "; p1.display();
-    cout << "P2(x) = "; p2.display();
-    cout << "Sum   = "; sum.display();
-
+    Node *p1 = NULL, *p2 = NULL;
+    cout << "Polynomial 1:\n"; readPoly(p1);
+    cout << "Polynomial 2:\n"; readPoly(p2);
+    Node* sum = addPoly(p1, p2);
+    cout << "P1: "; display(p1);
+    cout << "P2: "; display(p2);
+    cout << "Sum: "; display(sum);
     return 0;
 }

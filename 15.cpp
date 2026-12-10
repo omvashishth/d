@@ -1,110 +1,53 @@
 #include <iostream>
-#include <string>
 using namespace std;
 
-struct Order {
-    int orderId;
-    string item;
-};
+int q[50], front = -1, rear = -1, n;
 
-class PizzaQueue {
-private:
-    Order* arr;
-    int capacity;
-    int frontIdx;
-    int rearIdx;
-    int count;
-    int nextId;
-
-public:
-    PizzaQueue(int n) : capacity(n), frontIdx(0), rearIdx(-1), count(0), nextId(1) {
-        arr = new Order[capacity];
+void placeOrder(int id) {
+    if ((rear + 1) % n == front) {
+        cout << "Queue full. Cannot accept more orders.\n";
+        return;
     }
+    if (front == -1) front = 0;
+    rear = (rear + 1) % n;
+    q[rear] = id;
+    cout << "Order " << id << " placed.\n";
+}
 
-    ~PizzaQueue() {
-        delete[] arr;
+void serveOrder() {
+    if (front == -1) {
+        cout << "No pending orders.\n";
+        return;
     }
+    cout << "Served Order " << q[front] << "\n";
+    if (front == rear) front = rear = -1;
+    else front = (front + 1) % n;
+}
 
-    bool isFull() const { return count == capacity; }
-    bool isEmpty() const { return count == 0; }
-
-    void placeOrder(const string& item) {
-        if (isFull()) {
-            cout << "Sorry! Maximum " << capacity << " pending orders reached.\n";
-            return;
-        }
-        rearIdx = (rearIdx + 1) % capacity;
-        arr[rearIdx] = {nextId++, item};
-        count++;
-        cout << "Order #" << arr[rearIdx].orderId << " (" << item << ") placed! (Cannot be cancelled)\n";
+void display() {
+    if (front == -1) {
+        cout << "No orders.\n";
+        return;
     }
-
-    void serveOrder() {
-        if (isEmpty()) {
-            cout << "No pending orders to serve.\n";
-            return;
-        }
-        Order served = arr[frontIdx];
-        frontIdx = (frontIdx + 1) % capacity;
-        count--;
-        cout << "Served Order #" << served.orderId << " (" << served.item << ") on FCFS basis.\n";
+    int i = front;
+    while (true) {
+        cout << q[i] << " ";
+        if (i == rear) break;
+        i = (i + 1) % n;
     }
-
-    void displayOrders() const {
-        if (isEmpty()) {
-            cout << "No pending orders.\n";
-            return;
-        }
-        cout << "\n--- Pending Pizza Orders (FCFS) ---\n";
-        for (int i = 0; i < count; i++) {
-            int idx = (frontIdx + i) % capacity;
-            cout << "Order #" << arr[idx].orderId << " : " << arr[idx].item << "\n";
-        }
-    }
-};
+    cout << "\n";
+}
 
 int main() {
-    int n;
-    cout << "Enter maximum number of orders (n): ";
+    cout << "Enter max orders (n): ";
     cin >> n;
-    if (n <= 0) {
-        cout << "Invalid capacity.\n";
-        return 0;
-    }
-
-    PizzaQueue pq(n);
-    int choice;
-    string item;
-
+    int ch, id = 1;
     do {
-        cout << "\n--- Pizza Parlour (Circular Queue) ---\n";
-        cout << "1. Place Order\n";
-        cout << "2. Serve Order (FCFS)\n";
-        cout << "3. Display Pending Orders\n";
-        cout << "0. Exit\n";
-        cout << "Enter choice: ";
-        cin >> choice;
-        cin.ignore();
-
-        switch (choice) {
-            case 1:
-                cout << "Enter pizza name: ";
-                getline(cin, item);
-                pq.placeOrder(item);
-                break;
-            case 2:
-                pq.serveOrder();
-                break;
-            case 3:
-                pq.displayOrders();
-                break;
-            case 0:
-                cout << "Closing parlour...\n";
-                break;
-            default:
-                cout << "Invalid choice!\n";
-        }
-    } while (choice != 0);
-
+        cout << "\n1.Place Order 2.Serve Order 3.Display 0.Exit: ";
+        cin >> ch;
+        if (ch == 1) placeOrder(id++);
+        else if (ch == 2) serveOrder();
+        else if (ch == 3) display();
+    } while (ch != 0);
     return 0;
 }

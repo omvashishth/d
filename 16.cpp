@@ -2,100 +2,56 @@
 #include <string>
 using namespace std;
 
-struct Passenger {
+struct Node {
     string name;
-    Passenger* next;
+    Node* next;
 };
 
-class TicketQueue {
-private:
-    Passenger* frontPtr;
-    Passenger* rearPtr;
-    int count;
+Node *front = NULL, *rear = NULL;
+int cnt = 0;
 
-public:
-    TicketQueue() : frontPtr(nullptr), rearPtr(nullptr), count(0) {}
+void enqueue(string name) {
+    Node* n = new Node{name, NULL};
+    if (!rear) front = rear = n;
+    else { rear->next = n; rear = n; }
+    cnt++;
+}
 
-    ~TicketQueue() {
-        while (frontPtr) {
-            Passenger* t = frontPtr;
-            frontPtr = frontPtr->next;
-            delete t;
-        }
+void showFront() {
+    if (!front) cout << "Queue empty.\n";
+    else cout << "Front passenger: " << front->name << "\n";
+}
+
+void dequeue() {
+    if (!front) {
+        cout << "Queue empty.\n";
+        return;
     }
-
-    void enqueue(const string& name) {
-        Passenger* node = new Passenger{name, nullptr};
-        if (!rearPtr) {
-            frontPtr = rearPtr = node;
-        } else {
-            rearPtr->next = node;
-            rearPtr = node;
-        }
-        count++;
-        cout << name << " added to the rear of the queue.\n";
-    }
-
-    void displayFront() const {
-        if (!frontPtr) {
-            cout << "Queue is empty.\n";
-            return;
-        }
-        cout << "Passenger at front: " << frontPtr->name << "\n";
-    }
-
-    void dequeue() {
-        if (!frontPtr) {
-            cout << "Queue is empty. No passenger to remove.\n";
-            return;
-        }
-        Passenger* temp = frontPtr;
-        cout << "Removed passenger from front: " << temp->name << "\n";
-        frontPtr = frontPtr->next;
-        if (!frontPtr) rearPtr = nullptr;
-        delete temp;
-        count--;
-    }
-
-    int size() const {
-        return count;
-    }
-};
+    Node* t = front;
+    cout << "Removed: " << t->name << "\n";
+    front = front->next;
+    if (!front) rear = NULL;
+    delete t;
+    cnt--;
+}
 
 int main() {
-    TicketQueue q;
-    int choice;
+    int ch;
     string name;
-
     do {
-        cout << "\n--- Ticket Agent Passenger Queue ---\n";
-        cout << "1. Insert Passenger at Rear\n";
-        cout << "2. Display Passenger at Front\n";
-        cout << "3. Remove Passenger from Front\n";
-        cout << "0. Exit\n";
-        cout << "Enter choice: ";
-        cin >> choice;
-        cin.ignore();
-
-        switch (choice) {
-            case 1:
-                cout << "Enter passenger name: ";
-                getline(cin, name);
-                q.enqueue(name);
-                break;
-            case 2:
-                q.displayFront();
-                break;
-            case 3:
-                q.dequeue();
-                break;
-            case 0:
-                cout << "Number of passengers left in queue: " << q.size() << "\n";
-                break;
-            default:
-                cout << "Invalid choice!\n";
+        cout << "\n1.Insert Rear 2.Display Front 3.Remove Front 0.Exit: ";
+        cin >> ch;
+        if (ch == 1) {
+            cout << "Enter name: ";
+            cin >> name;
+            enqueue(name);
+        } else if (ch == 2) {
+            showFront();
+        } else if (ch == 3) {
+            dequeue();
         }
-    } while (choice != 0);
+    } while (ch != 0);
 
+    cout << "Passengers left in queue: " << cnt << "\n";
     return 0;
 }

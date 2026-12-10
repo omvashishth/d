@@ -1,85 +1,65 @@
 #include <iostream>
-#include <vector>
-#include <algorithm>
 using namespace std;
 
-struct AdjNode {
-    int to;
-    int weight;
+struct Node {
+    int v, w;
+    Node* next;
 };
 
 struct Edge {
-    int u, v, weight;
+    int u, v, w;
 };
 
-class DSU {
-private:
-    vector<int> parent, rankArr;
+Node* adj[20];
+int parent[20];
 
-public:
-    DSU(int n) : parent(n), rankArr(n, 0) {
-        for (int i = 0; i < n; i++) parent[i] = i;
-    }
+void addEdge(int u, int v, int w) {
+    adj[u] = new Node{v, w, adj[u]};
+    adj[v] = new Node{u, w, adj[v]};
+}
 
-    int find(int x) {
-        if (parent[x] != x) parent[x] = find(parent[x]);
-        return parent[x];
-    }
-
-    bool unite(int a, int b) {
-        int ra = find(a), rb = find(b);
-        if (ra == rb) return false;
-        if (rankArr[ra] < rankArr[rb]) swap(ra, rb);
-        parent[rb] = ra;
-        if (rankArr[ra] == rankArr[rb]) rankArr[ra]++;
-        return true;
-    }
-};
+int findRoot(int x) {
+    while (parent[x] != x) x = parent[x];
+    return x;
+}
 
 int main() {
-    int v, e;
-    cout << "Enter number of vertices (0-indexed): ";
-    cin >> v;
-    cout << "Enter number of edges: ";
-    cin >> e;
+    int V, E, u, v, w;
+    cout << "Enter vertices and edges: ";
+    cin >> V >> E;
+    for (int i = 0; i < V; i++) { adj[i] = NULL; parent[i] = i; }
+    for (int i = 0; i < E; i++) {
+        cin >> u >> v >> w;
+        addEdge(u, v, w);
+    }
 
-    vector<vector<AdjNode>> adj(v);
-    cout << "Enter " << e << " undirected weighted edges (u v weight):\n";
-    for (int i = 0; i < e; i++) {
-        int u, w, wt;
-        cin >> u >> w >> wt;
-        if (u >= 0 && u < v && w >= 0 && w < v) {
-            adj[u].push_back({w, wt});
-            adj[w].push_back({u, wt});
+    Edge edges[100];
+    int m = 0;
+    for (int i = 0; i < V; i++) {
+        for (Node* p = adj[i]; p; p = p->next) {
+            if (i < p->v) edges[m++] = {i, p->v, p->w};
         }
     }
 
-    // Extract unique edges from adjacency list
-    vector<Edge> edges;
-    for (int u = 0; u < v; u++) {
-        for (size_t i = 0; i < adj[u].size(); i++) {
-            int to = adj[u][i].to;
-            if (u < to) {
-                edges.push_back({u, to, adj[u][i].weight});
+    for (int i = 0; i < m - 1; i++) {
+        for (int j = i + 1; j < m; j++) {
+            if (edges[j].w < edges[i].w) {
+                Edge t = edges[i]; edges[i] = edges[j]; edges[j] = t;
             }
         }
     }
 
-    sort(edges.begin(), edges.end(), [](const Edge& a, const Edge& b) {
-        return a.weight < b.weight;
-    });
-
-    DSU dsu(v);
-    int totalWeight = 0;
-    cout << "\n--- Kruskal's Minimum Spanning Tree ---\n";
-    for (size_t i = 0; i < edges.size(); i++) {
-        if (dsu.unite(edges[i].u, edges[i].v)) {
-            cout << edges[i].u << " -- " << edges[i].v
-                 << "  (Weight: " << edges[i].weight << ")\n";
-            totalWeight += edges[i].weight;
+    int total = 0;
+    cout << "Kruskal's MST:\n";
+    for (int i = 0; i < m; i++) {
+        int a = findRoot(edges[i].u);
+        int b = findRoot(edges[i].v);
+        if (a != b) {
+            parent[b] = a;
+            cout << edges[i].u << " - " << edges[i].v << " : " << edges[i].w << "\n";
+            total += edges[i].w;
         }
     }
-    cout << "Total MST Weight: " << totalWeight << "\n";
-
+    cout << "Total Cost = " << total << "\n";
     return 0;
 }

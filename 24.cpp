@@ -1,86 +1,44 @@
 #include <iostream>
 using namespace std;
 
-long long comparisons = 0;
-long long swaps = 0;
+int cmp = 0, swaps = 0;
 
-void printArray(const int arr[], int n) {
-    for (int i = 0; i < n; i++) {
-        cout << arr[i] << " ";
-    }
+void printArr(int a[], int n) {
+    for (int i = 0; i < n; i++) cout << a[i] << " ";
     cout << "\n";
 }
 
-void swapVals(int& a, int& b) {
-    int t = a;
-    a = b;
-    b = t;
-    swaps++;
-}
-
-void heapify(int arr[], int n, int i) {
-    int largest = i;
-    int left = 2 * i + 1;
-    int right = 2 * i + 2;
-
-    if (left < n) {
-        comparisons++;
-        if (arr[left] > arr[largest]) largest = left;
-    }
-    if (right < n) {
-        comparisons++;
-        if (arr[right] > arr[largest]) largest = right;
-    }
-
-    if (largest != i) {
-        swapVals(arr[i], arr[largest]);
-        heapify(arr, n, largest);
+void heapify(int a[], int n, int i) {
+    int big = i, l = 2 * i + 1, r = 2 * i + 2;
+    if (l < n) { cmp++; if (a[l] > a[big]) big = l; }
+    if (r < n) { cmp++; if (a[r] > a[big]) big = r; }
+    if (big != i) {
+        int t = a[i]; a[i] = a[big]; a[big] = t;
+        swaps++;
+        heapify(a, n, big);
     }
 }
 
-void heapSort(int arr[], int n) {
-    // Step 1: Build Max Heap
-    for (int i = n / 2 - 1; i >= 0; i--) {
-        heapify(arr, n, i);
-    }
-    cout << "\nAfter building Max Heap: ";
-    printArray(arr, n);
+void heapSort(int a[], int n) {
+    for (int i = n / 2 - 1; i >= 0; i--) heapify(a, n, i);
+    cout << "Max Heap: "; printArr(a, n);
 
-    // Step 2: Extract elements one by one
-    int pass = 1;
     for (int i = n - 1; i > 0; i--) {
-        swapVals(arr[0], arr[i]);
-        heapify(arr, i, 0);
-        cout << "Pass " << pass++ << " (heap size " << i << "): ";
-        printArray(arr, n);
+        int t = a[0]; a[0] = a[i]; a[i] = t;
+        swaps++;
+        heapify(a, i, 0);
+        cout << "Pass: "; printArr(a, n);
     }
 }
 
 int main() {
-    int n;
-    cout << "Enter number of integers: ";
+    int n, a[50];
+    cout << "Enter n: ";
     cin >> n;
-    if (n <= 0) {
-        cout << "Invalid size.\n";
-        return 0;
-    }
+    for (int i = 0; i < n; i++) cin >> a[i];
 
-    int* arr = new int[n];
-    cout << "Enter " << n << " integers:\n";
-    for (int i = 0; i < n; i++) {
-        cin >> arr[i];
-    }
-
-    cout << "\nOriginal Array: ";
-    printArray(arr, n);
-
-    heapSort(arr, n);
-
-    cout << "\nSorted Array (Ascending): ";
-    printArray(arr, n);
-    cout << "Total Comparisons: " << comparisons << "\n";
-    cout << "Total Swaps: " << swaps << "\n";
-
-    delete[] arr;
+    heapSort(a, n);
+    cout << "Sorted: "; printArr(a, n);
+    cout << "Comparisons = " << cmp << ", Swaps = " << swaps << "\n";
     return 0;
 }

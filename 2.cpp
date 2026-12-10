@@ -1,131 +1,65 @@
 #include <iostream>
 using namespace std;
 
-const int MAX_R = 20;
-const int MAX_C = 20;
-const int MAX_TERMS = 405;
-
-struct Triplet {
-    int row;
-    int col;
-    int val;
-};
-
-void displayMatrix(int mat[MAX_R][MAX_C], int rows, int cols) {
-    cout << "\nMatrix:\n";
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < cols; j++) {
-            cout << mat[i][j] << "\t";
-        }
-        cout << "\n";
+void displayTriplet(int sp[50][3]) {
+    int n = sp[0][2];
+    cout << "Row\tCol\tVal\n";
+    for (int i = 0; i <= n; i++) {
+        cout << sp[i][0] << "\t" << sp[i][1] << "\t" << sp[i][2] << "\n";
     }
 }
 
-void displayTriplet(const Triplet t[]) {
-    int nonZero = t[0].val;
-    cout << "\nRow\tCol\tValue\n";
-    cout << "---------------------\n";
-    for (int i = 0; i <= nonZero; i++) {
-        cout << t[i].row << "\t" << t[i].col << "\t" << t[i].val << "\n";
-    }
-}
-
-void simpleTranspose(const Triplet a[], Triplet b[]) {
-    int rows = a[0].row;
-    int cols = a[0].col;
-    int n = a[0].val;
-
-    b[0].row = cols;
-    b[0].col = rows;
-    b[0].val = n;
-
-    if (n > 0) {
-        int currentB = 1;
-        for (int c = 0; c < cols; c++) {
-            for (int i = 1; i <= n; i++) {
-                if (a[i].col == c) {
-                    b[currentB].row = a[i].col;
-                    b[currentB].col = a[i].row;
-                    b[currentB].val = a[i].val;
-                    currentB++;
-                }
+void simpleTranspose(int a[50][3], int b[50][3]) {
+    int rows = a[0][0], cols = a[0][1], n = a[0][2];
+    b[0][0] = cols;
+    b[0][1] = rows;
+    b[0][2] = n;
+    int k = 1;
+    for (int c = 0; c < cols; c++) {
+        for (int i = 1; i <= n; i++) {
+            if (a[i][1] == c) {
+                b[k][0] = a[i][1];
+                b[k][1] = a[i][0];
+                b[k][2] = a[i][2];
+                k++;
             }
         }
     }
 }
 
 int main() {
-    int rows, cols;
-    int mat[MAX_R][MAX_C];
-    Triplet compact[MAX_TERMS], transposed[MAX_TERMS];
+    int r, c, m[10][10], sp[50][3], tr[50][3];
+    int zeros = 0, k = 1;
 
-    cout << "Enter number of rows and columns (max 20x20): ";
-    cin >> rows >> cols;
-
-    int zeroCount = 0, nonZeroCount = 0;
-    cout << "Enter matrix elements:\n";
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < cols; j++) {
-            cin >> mat[i][j];
-            if (mat[i][j] == 0) {
-                zeroCount++;
-            } else {
-                nonZeroCount++;
-            }
-        }
-    }
-
-    displayMatrix(mat, rows, cols);
-
-    if (zeroCount <= (rows * cols) / 2) {
-        cout << "\nWarning: Matrix has " << zeroCount << " zeros out of "
-             << (rows * cols) << " elements (not strictly sparse), still converting to triplet.\n";
-    } else {
-        cout << "\nConfirmed: Matrix is a sparse matrix (" << zeroCount << "/"
-             << (rows * cols) << " zeros).\n";
-    }
-
-    compact[0].row = rows;
-    compact[0].col = cols;
-    compact[0].val = nonZeroCount;
-
-    int k = 1;
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < cols; j++) {
-            if (mat[i][j] != 0) {
-                compact[k].row = i;
-                compact[k].col = j;
-                compact[k].val = mat[i][j];
+    cout << "Enter rows and cols: ";
+    cin >> r >> c;
+    cout << "Enter matrix:\n";
+    for (int i = 0; i < r; i++) {
+        for (int j = 0; j < c; j++) {
+            cin >> m[i][j];
+            if (m[i][j] == 0) zeros++;
+            else {
+                sp[k][0] = i;
+                sp[k][1] = j;
+                sp[k][2] = m[i][j];
                 k++;
             }
         }
     }
 
-    int choice;
-    do {
-        cout << "\n--- Sparse Matrix Menu ---\n";
-        cout << "1. Display Compact (Triplet) Representation\n";
-        cout << "2. Compute & Display Simple Transpose\n";
-        cout << "0. Exit\n";
-        cout << "Enter choice: ";
-        cin >> choice;
+    if (zeros > (r * c) / 2) cout << "Matrix is Sparse.\n";
+    else cout << "Matrix is NOT Sparse.\n";
 
-        switch (choice) {
-            case 1:
-                displayTriplet(compact);
-                break;
-            case 2:
-                simpleTranspose(compact, transposed);
-                cout << "\nSimple Transpose (Triplet Form):";
-                displayTriplet(transposed);
-                break;
-            case 0:
-                cout << "Exiting...\n";
-                break;
-            default:
-                cout << "Invalid choice!\n";
-        }
-    } while (choice != 0);
+    sp[0][0] = r;
+    sp[0][1] = c;
+    sp[0][2] = k - 1;
+
+    cout << "\nCompact Representation:\n";
+    displayTriplet(sp);
+
+    simpleTranspose(sp, tr);
+    cout << "\nSimple Transpose:\n";
+    displayTriplet(tr);
 
     return 0;
 }
