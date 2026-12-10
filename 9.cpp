@@ -9,40 +9,27 @@ struct Node {
 void insertTerm(Node* &head, int c, int e) {
     if (c == 0) return;
     Node *prev = NULL, *curr = head;
-    while (curr && curr->e > e) {
-        prev = curr;
-        curr = curr->next;
-    }
+    while (curr && curr->e > e) { prev = curr; curr = curr->next; }
     if (curr && curr->e == e) {
         curr->c += c;
         if (curr->c == 0) {
-            if (!prev) head = curr->next;
-            else prev->next = curr->next;
+            if (!prev) head = curr->next; else prev->next = curr->next;
             delete curr;
         }
     } else {
         Node* n = new Node{c, e, curr};
-        if (!prev) head = n;
-        else prev->next = n;
+        if (!prev) head = n; else prev->next = n;
     }
 }
 
 void readPoly(Node* &head) {
     int n, c, e;
-    cout << "Enter number of terms: ";
-    cin >> n;
-    for (int i = 0; i < n; i++) {
-        cout << "Enter coeff and exp: ";
-        cin >> c >> e;
-        insertTerm(head, c, e);
-    }
+    cout << "Enter terms: "; cin >> n;
+    for (int i = 0; i < n; i++) { cin >> c >> e; insertTerm(head, c, e); }
 }
 
 void display(const Node* head) {
-    if (!head) {
-        cout << "0\n";
-        return;
-    }
+    if (!head) { cout << "0\n"; return; }
     while (head) {
         cout << head->c << "x^" << head->e;
         if (head->next) cout << " + ";
@@ -65,8 +52,8 @@ Node* addPoly(const Node* a, const Node* b) {
 
 int main() {
     Node *p1 = NULL, *p2 = NULL;
-    cout << "Polynomial 1:\n"; readPoly(p1);
-    cout << "Polynomial 2:\n"; readPoly(p2);
+    readPoly(p1);
+    readPoly(p2);
     Node* sum = addPoly(p1, p2);
     cout << "P1: "; display(p1);
     cout << "P2: "; display(p2);
